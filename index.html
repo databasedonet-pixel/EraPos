@@ -5137,6 +5137,7 @@
       } catch (e) {}
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -5166,7 +5167,7 @@
       <div class="status-sys" id="statusSysInfo">
         <span>User : <strong id="statusSysUser">ADMIN</strong></span>
         <span class="sys-sep">|</span>
-        <span>Toko : <strong>PUSAT</strong></span>
+        <span>Lokasi : <strong>UTM</strong></span>
         <span class="sys-sep">|</span>
         <span>Host : <strong>localhost</strong></span>
         <span class="sys-sep">|</span>
@@ -5372,7 +5373,7 @@
             label: 'Daftar & Rekap',
             large: [
               { id: 'Daftar Harga', icon: 'daftarHargaLg', text: 'Daftar\nHarga' },
-              { id: 'Daftar Stock Opname', icon: 'opnameLg', text: 'Cetak\nOpname' },
+              { id: 'Daftar Stock Opname', icon: 'opnameLg', text: 'Daftar Stock\nOpname' },
             ],
             stacks: []
           }
@@ -5674,7 +5675,7 @@
       'BTL': 'Botol'
     };
     let masterJenis = ['V. Telkomsel', 'V. Indosat', 'V. XL', 'V. Tri', 'Sparepart', 'Jasa Service', 'CD SAM', 'MKN'];
-    let masterMerek = ['Telkomsel', 'Indosat', 'XL', 'Tri', 'INDOFOOD'];
+    let masterMerek = ['Telkomsel', 'Indosat', 'XL', 'Tri'];
     let masterJenisKet = {
       'V. Telkomsel': 'Voucher Telkomsel',
       'V. Indosat': 'Voucher Indosat',
@@ -5689,8 +5690,7 @@
       'Telkomsel': 'Operator Telkomsel',
       'Indosat': 'Operator Indosat Ooredoo',
       'XL': 'Operator XL Axiata',
-      'Tri': 'Operator Three (3)',
-      'INDOFOOD': 'Merek Contoh Template Excel'
+      'Tri': 'Operator Three (3)'
     };
     let grupPelangganData = [
       { kode: 'General', grup: 'General', potongan: 0, levelHarga: 1, pointKelipatan: 0 },
@@ -5708,7 +5708,7 @@
     let kartuStokKode = '';
     let kartuStokBulan = 'Desember';
     let kartuStokTahun = 2026;
-    let kartuStokGudang = 'PUSAT';
+    let kartuStokGudang = 'UTM';
     let kartuStokLoaded = false;
     let selectedKartuRowIdx = 0;
 
@@ -5753,6 +5753,7 @@
     let dsImportDone = false;
     let dsImportFile = '';
     let dsImportCsvText = '';
+let dsImportWorkbook = null;
     let dsImportHeader = false;
     let dsImportWorksheet = 'Sheet';
 
@@ -5833,29 +5834,29 @@
       'AON12': {
         saldoAwal: 2,
         rows: [
-          { noTrx: 'BL-261205-001', kantor: 'PUSAT', tgl: '05/12/2026', tipe: 'BL', baris: 1, ket: 'Pembelian Stok Voucher', masuk: 5, keluar: 0, pihak: 'Supplier Tri Utama' },
-          { noTrx: 'JL-261212-014', kantor: 'PUSAT', tgl: '12/12/2026', tipe: 'JL', baris: 2, ket: 'Penjualan Eceran', masuk: 0, keluar: 4, pihak: 'Pelanggan Umum' },
-          { noTrx: 'JL-261218-009', kantor: 'PUSAT', tgl: '18/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Eceran', masuk: 0, keluar: 3, pihak: 'Pelanggan Umum' },
+          { noTrx: 'BL-261205-001', kantor: 'UTM', tgl: '05/12/2026', tipe: 'BL', baris: 1, ket: 'Pembelian Stok Voucher', masuk: 5, keluar: 0, pihak: 'Supplier Tri Utama' },
+          { noTrx: 'JL-261212-014', kantor: 'UTM', tgl: '12/12/2026', tipe: 'JL', baris: 2, ket: 'Penjualan Eceran', masuk: 0, keluar: 4, pihak: 'Pelanggan Umum' },
+          { noTrx: 'JL-261218-009', kantor: 'UTM', tgl: '18/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Eceran', masuk: 0, keluar: 3, pihak: 'Pelanggan Umum' },
         ]
       },
       'AON5': {
         saldoAwal: 0,
         rows: [
-          { noTrx: 'SA-261201-001', kantor: 'PUSAT', tgl: '01/12/2026', tipe: 'SA', baris: 1, ket: 'Saldo Awal Desember', masuk: 4, keluar: 0, pihak: '-' },
-          { noTrx: 'JL-261215-021', kantor: 'PUSAT', tgl: '15/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Eceran', masuk: 0, keluar: 3, pihak: 'Pelanggan Umum' },
+          { noTrx: 'SA-261201-001', kantor: 'UTM', tgl: '01/12/2026', tipe: 'SA', baris: 1, ket: 'Saldo Awal Desember', masuk: 4, keluar: 0, pihak: '-' },
+          { noTrx: 'JL-261215-021', kantor: 'UTM', tgl: '15/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Eceran', masuk: 0, keluar: 3, pihak: 'Pelanggan Umum' },
         ]
       },
       'CD1-A01': {
         saldoAwal: 1,
         rows: [
-          { noTrx: 'BL-261208-003', kantor: 'PUSAT', tgl: '08/12/2026', tipe: 'BL', baris: 3, ket: 'Restok Aksesoris', masuk: 3, keluar: 0, pihak: 'Dist. Aksesoris JKT' },
-          { noTrx: 'JL-261219-007', kantor: 'PUSAT', tgl: '19/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Kasir', masuk: 0, keluar: 2, pihak: 'Pelanggan Umum' },
+          { noTrx: 'BL-261208-003', kantor: 'UTM', tgl: '08/12/2026', tipe: 'BL', baris: 3, ket: 'Restok Aksesoris', masuk: 3, keluar: 0, pihak: 'Dist. Aksesoris JKT' },
+          { noTrx: 'JL-261219-007', kantor: 'UTM', tgl: '19/12/2026', tipe: 'JL', baris: 1, ket: 'Penjualan Kasir', masuk: 0, keluar: 2, pihak: 'Pelanggan Umum' },
         ]
       },
       'PK-TSEL5': {
         saldoAwal: 5,
         rows: [
-          { noTrx: 'RK-261221-001', kantor: 'PUSAT', tgl: '21/12/2026', tipe: 'RK', baris: 1, ket: 'Hasil Perakitan Voucher', masuk: 10, keluar: 0, pihak: 'Internal Perakitan' },
+          { noTrx: 'RK-261221-001', kantor: 'UTM', tgl: '21/12/2026', tipe: 'RK', baris: 1, ket: 'Hasil Perakitan Voucher', masuk: 10, keluar: 0, pihak: 'Internal Perakitan' },
         ]
       }
     };
@@ -5910,9 +5911,11 @@
       { kode: '1-1200', nama: 'PIUTANG', tipe: 'H', grup: 'Aktiva', parent: '1-1000' },
       { kode: '1-1210', nama: 'PIUTANG USAHA', tipe: 'D', grup: 'Aktiva', parent: '1-1200' },
       { kode: '1-1211', nama: 'PIUTANG KONSINYASI', tipe: 'D', grup: 'Aktiva', parent: '1-1200' },
+      { kode: '1-1212', nama: 'PIUTANG PPN', tipe: 'D', grup: 'Aktiva', parent: '1-1200' },
       { kode: '1-1220', nama: 'PIUTANG KARTU KREDIT', tipe: 'D', grup: 'Aktiva', parent: '1-1200' },
       { kode: '1-122X01', nama: 'PIUTANG E-MONEY', tipe: 'D', grup: 'Aktiva', parent: '1-1200' },
       { kode: '1-1400', nama: 'PAJAK PEMBELIAN', tipe: 'H', grup: 'Aktiva', parent: '1-1000' },
+      { kode: '1-1410', nama: 'PPN MASUKAN', tipe: 'D', grup: 'Aktiva', parent: '1-1400' },
       { kode: '1-1421', nama: 'PAJAK DIBAYAR DIMUKA', tipe: 'D', grup: 'Aktiva', parent: '1-1400' },
       { kode: '1-1499X01', nama: 'PPh 23 DIBAYAR DIMUKA', tipe: 'D', grup: 'Aktiva', parent: '1-1400' },
       { kode: '1-1900', nama: 'MUTASI ANTAR WALLET', tipe: 'D', grup: 'Aktiva', parent: '1-1000' },
@@ -5929,6 +5932,7 @@
       { kode: '2-1110', nama: 'HUTANG USAHA', tipe: 'D', grup: 'Kewajiban', parent: '2-1100' },
       { kode: '2-1120', nama: 'HUTANG KONSINYASI', tipe: 'D', grup: 'Kewajiban', parent: '2-1100' },
       { kode: '2-1200', nama: 'DEPOSIT PELANGGAN', tipe: 'D', grup: 'Kewajiban', parent: '2-1000' },
+      { kode: '2-1300', nama: 'PPN KELUARAN', tipe: 'D', grup: 'Kewajiban', parent: '2-1000' },
 
       // Modal (sample)
       { kode: '3-0000', nama: 'MODAL', tipe: 'H', grup: 'Modal', parent: null },
@@ -6276,7 +6280,7 @@
         jumlah: 0,
         keterangan: '',
         user: 'ADMIN',
-        dept: 'PUSAT',
+        dept: 'UTM',
         rows: [
           { kodeAkun: '', namaAkun: '', ket: '', total: 0 }
         ]
@@ -6296,7 +6300,7 @@
         jumlah: trx.jumlah,
         keterangan: trx.keterangan,
         user: trx.userBuat || 'ADMIN',
-        dept: trx.dept || 'PUSAT',
+        dept: trx.dept || 'UTM',
         rows: trx.rows.map(r => ({ ...r }))
       };
       if (!kmForm.rows.length || kmForm.rows[kmForm.rows.length - 1].kodeAkun) {
@@ -6317,7 +6321,7 @@
       const d = (kmForm && kmForm.tanggal) ? kmForm.tanggal : kmTodayIso();
       const [y, m] = d.split('-');
       const mmyy = (m || '12') + String(y || '2026').slice(-2);
-      return `${String(seq).padStart(4, '0')}/KSIN/PST/${mmyy}`;
+      return `${String(seq).padStart(4, '0')}/KSIN/UTM/${mmyy}`;
     }
 
     function openClassicWarningModal(message, onOk) {
@@ -6455,7 +6459,7 @@
           userBuat: kmForm.user || 'ADMIN',
           userUbah: '',
           pos: 'LOKAL',
-          dept: kmForm.dept || 'PUSAT',
+          dept: kmForm.dept || 'UTM',
           rows: validRows.map(r => ({ ...r }))
         });
         kmSelectedNo = noTrx;
@@ -6605,7 +6609,7 @@
         jumlah: 0,
         keterangan: '',
         user: 'ADMIN',
-        dept: 'PUSAT',
+        dept: 'UTM',
         rows: [{ kodeAkun: '', namaAkun: '', ket: '', total: 0 }]
       };
       kkFormDirty = false;
@@ -6622,7 +6626,7 @@
         jumlah: trx.jumlah,
         keterangan: trx.keterangan,
         user: trx.userBuat || 'ADMIN',
-        dept: trx.dept || 'PUSAT',
+        dept: trx.dept || 'UTM',
         rows: trx.rows.map(r => ({ ...r }))
       };
       if (!kkForm.rows.length || kkForm.rows[kkForm.rows.length - 1].kodeAkun) {
@@ -6642,7 +6646,7 @@
       const d = (kkForm && kkForm.tanggal) ? kkForm.tanggal : kmTodayIso();
       const [y, m] = d.split('-');
       const mmyy = (m || '12') + String(y || '2026').slice(-2);
-      return `${String(seq).padStart(4, '0')}/KSOUT/PST/${mmyy}`;
+      return `${String(seq).padStart(4, '0')}/KSOUT/UTM/${mmyy}`;
     }
 
     function kkSaveTransaction() {
@@ -6715,7 +6719,7 @@
           userBuat: kkForm.user || 'ADMIN',
           userUbah: '',
           pos: 'LOKAL',
-          dept: kkForm.dept || 'PUSAT',
+          dept: kkForm.dept || 'UTM',
           rows: validRows.map(r => ({ ...r }))
         });
         kkSelectedNo = noTrx;
@@ -6835,7 +6839,7 @@
         jumlah: 0,
         keterangan: '',
         user: 'ADMIN',
-        dept: 'PUSAT'
+        dept: 'UTM'
       };
       ktFormDirty = false;
     }
@@ -6851,7 +6855,7 @@
         jumlah: trx.jumlah,
         keterangan: trx.keterangan,
         user: trx.userBuat || 'ADMIN',
-        dept: trx.dept || 'PUSAT'
+        dept: trx.dept || 'UTM'
       };
       ktFormDirty = false;
     }
@@ -6861,7 +6865,7 @@
       const d = (ktForm && ktForm.tanggal) ? ktForm.tanggal : kmTodayIso();
       const [y, m] = d.split('-');
       const mmyy = (m || '12') + String(y || '2026').slice(-2);
-      return `${String(seq).padStart(4, '0')}/KSTRF/PST/${mmyy}`;
+      return `${String(seq).padStart(4, '0')}/KSTRF/UTM/${mmyy}`;
     }
 
     function ktSaveTransaction() {
@@ -6932,7 +6936,7 @@
           userBuat: ktForm.user || 'ADMIN',
           userUbah: '',
           pos: 'LOKAL',
-          dept: ktForm.dept || 'PUSAT'
+          dept: ktForm.dept || 'UTM'
         });
         ktSelectedNo = noTrx;
         showToast(`Kas Transfer ${noTrx} berhasil disimpan.`);
@@ -7028,7 +7032,7 @@
         jumlah: 0,
         keterangan: '',
         user: 'ADMIN',
-        dept: 'PUSAT'
+        dept: 'UTM'
       };
       dpFormDirty = false;
     }
@@ -7047,7 +7051,7 @@
         jumlah: trx.jumlah,
         keterangan: trx.keterangan,
         user: trx.userBuat || 'ADMIN',
-        dept: trx.dept || 'PUSAT'
+        dept: trx.dept || 'UTM'
       };
       dpFormDirty = false;
     }
@@ -7066,7 +7070,7 @@
         jumlah: 0,
         keterangan: '',
         user: 'ADMIN',
-        dept: 'PUSAT'
+        dept: 'UTM'
       };
       dsFormDirtyDep = false;
     }
@@ -7085,7 +7089,7 @@
         jumlah: trx.jumlah,
         keterangan: trx.keterangan,
         user: trx.userBuat || 'ADMIN',
-        dept: trx.dept || 'PUSAT'
+        dept: trx.dept || 'UTM'
       };
       dsFormDirtyDep = false;
     }
@@ -7131,7 +7135,7 @@
       } else {
         const [y, m] = (dpForm.tanggal || kmTodayIso()).split('-');
         const mmyy = (m || '12') + String(y || '2026').slice(-2);
-        const noTrx = `${String(depositPelData.length + 1).padStart(4, '0')}/${dpForm.jenis}/PST/${mmyy}`;
+        const noTrx = `${String(depositPelData.length + 1).padStart(4, '0')}/${dpForm.jenis}/UTM/${mmyy}`;
         depApplyBalance(dpForm.akunKasKode, dpForm.jenis, jml, false);
         depositPelData.unshift({
           noTrx,
@@ -7149,7 +7153,7 @@
           userBuat: dpForm.user || 'ADMIN',
           userUbah: '',
           pos: 'LOKAL',
-          dept: dpForm.dept || 'PUSAT'
+          dept: dpForm.dept || 'UTM'
         });
         dpSelectedNo = noTrx;
         showToast(`Deposit Pelanggan ${noTrx} berhasil disimpan.`);
@@ -7192,7 +7196,7 @@
       } else {
         const [y, m] = (dsFormDep.tanggal || kmTodayIso()).split('-');
         const mmyy = (m || '12') + String(y || '2026').slice(-2);
-        const noTrx = `${String(depositSupData.length + 1).padStart(4, '0')}/${dsFormDep.jenis}/PST/${mmyy}`;
+        const noTrx = `${String(depositSupData.length + 1).padStart(4, '0')}/${dsFormDep.jenis}/UTM/${mmyy}`;
         depApplyBalance(dsFormDep.akunKasKode, dsFormDep.jenis, jml, false);
         depositSupData.unshift({
           noTrx,
@@ -7210,7 +7214,7 @@
           userBuat: dsFormDep.user || 'ADMIN',
           userUbah: '',
           pos: 'LOKAL',
-          dept: dsFormDep.dept || 'PUSAT'
+          dept: dsFormDep.dept || 'UTM'
         });
         dsSelectedNoDep = noTrx;
         showToast(`Deposit ke Supplier ${noTrx} berhasil disimpan.`);
@@ -7308,7 +7312,7 @@
     let dsalEntityKode = 'UMUM';
     let dsalBulan = 12; // 1-12
     let dsalTahun = 2026;
-    let dsalGudang = 'PUSAT';
+    let dsalGudang = 'UTM';
     let dsalProcessed = false;
     let dsalSelectedRowIdx = 0;
 
@@ -7322,7 +7326,7 @@
     let jrnFilterKw = '';
     let jrnPerStart = '2026-12-01';
     let jrnPerEnd = '2026-12-31';
-    let jrnSelectedNo = '1489/BL/PST/1226';
+    let jrnSelectedNo = '1489/BL/UTM/1226';
     let jrnCollapsed = new Set();
 
     // Sample journal data from screenshot image_85b73a.png + manual journals
@@ -7334,7 +7338,7 @@
         const a = coaData.find(x => x.kode === kode);
         if (a) return a.nama;
         if (kode === '1-2010') return 'PERSEDIAAN BARANG';
-        if (kode === '2-1110') return 'HUTANG USAHA';
+        if (kode === '2-1101') return 'HUTANG USAHA';
         if (kode === '1-9101') return 'DANA DEPOSIT SUPPLIER';
         return kode;
       };
@@ -7502,7 +7506,7 @@
           } else {
             const [y, m] = draftTgl.split('-');
             const mmyy = (m || '12') + String(y || '2026').slice(-2);
-            const noTrx = `${String(manualJurnalData.length + 1).padStart(4, '0')}/JM/PST/${mmyy}`;
+            const noTrx = `${String(manualJurnalData.length + 1).padStart(4, '0')}/JM/UTM/${mmyy}`;
             manualJurnalData.unshift({
               noTrx, kategori: 'Input Manual', tanggalIso: draftTgl, tanggalTampil: `${kmIsoToId(draftTgl)} ${clockDot}`,
               lines: valid.map(l => ({ ...l, ket: l.ket || draftKet }))
@@ -7529,7 +7533,7 @@
       const base = coaData.filter(a => a.tipe === 'D').map(a => ({ kode: a.kode, nama: a.nama }));
       const extras = [
         { kode: '1-2010', nama: 'PERSEDIAAN BARANG' },
-        { kode: '2-1110', nama: 'HUTANG USAHA' },
+        { kode: '2-1101', nama: 'HUTANG USAHA' },
         { kode: '1-9101', nama: 'DANA DEPOSIT SUPPLIER' }
       ];
       for (const ex of extras) {
@@ -7548,36 +7552,43 @@
     let sapSelRightIdx = 0;
 
     let sapAktivaData = [
-      { kode: '1-1110-KAS KECIL', mataUang: 'IDR', jumlah: 0 },
-      { kode: '1-1120-BANK BCA', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1110-KAS KECIL', mataUang: 'IDR', jumlah: 967623046 },
+      { kode: '1-1120-BANK BCA', mataUang: 'IDR', jumlah: 25962250 },
       { kode: '1-1121-BANK MANDIRI', mataUang: 'IDR', jumlah: 0 },
-      { kode: '1-1122-BRI', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1122-BRI', mataUang: 'IDR', jumlah: 11159224 },
       { kode: '1-1130-BANK BNI', mataUang: 'IDR', jumlah: 0 },
       { kode: '1-1140-KAS BIAYA PROMOSI', mataUang: 'IDR', jumlah: 0 },
       { kode: '1-1141-KAS DEPOSIT', mataUang: 'IDR', jumlah: 0 },
-      { kode: '1-1142-DEPOSIT SHOPEEPAY', mataUang: 'IDR', jumlah: 0 },
-      { kode: '1-1210-PIUTANG USAHA', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1142-DEPOSIT SHOPEEPAY', mataUang: 'IDR', jumlah: 4095400 },
+      { kode: '1-1210-PIUTANG USAHA', mataUang: 'IDR', jumlah: 1309660 },
       { kode: '1-1211-PIUTANG KONSINYASI', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1212-PIUTANG PPN', mataUang: 'IDR', jumlah: 0 },
       { kode: '1-1220-PIUTANG KARTU KREDIT', mataUang: 'IDR', jumlah: 0 },
       { kode: '1-122X01-PIUTANG E-MONEY', mataUang: 'IDR', jumlah: 0 },
-      { kode: '1-2010-PERSEDIAAN BARANG', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1410-PPN MASUKAN', mataUang: 'IDR', jumlah: 227652 },
+      { kode: '1-1421-PAJAK DIBAYAR DIMUKA', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-1499X01-PPh 23 DIBAYAR DIMUKA', mataUang: 'IDR', jumlah: 0 },
+      { kode: '1-2010-PERSEDIAAN BARANG', mataUang: 'IDR', jumlah: 15294197 },
     ];
 
     let sapPassivaData = [
-      { kode: '2-1110-HUTANG USAHA', mataUang: 'IDR', jumlah: 0 },
+      { kode: '2-1110-HUTANG USAHA', mataUang: 'IDR', jumlah: 2114435 },
       { kode: '2-1130-HUTANG KARTU KREDIT', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-1140-HUTANG KONSINYASI', mataUang: 'IDR', jumlah: 0 },
-      { kode: '2-1150-HUTANG KREDIVO', mataUang: 'IDR', jumlah: 0 },
-      { kode: '2-1160-HUTANG INDODANA', mataUang: 'IDR', jumlah: 0 },
-      { kode: '2-1170-HUTANG PRIBADI', mataUang: 'IDR', jumlah: 0 },
-      { kode: '2-1210-HUTANG GAJI', mataUang: 'IDR', jumlah: 0 },
+      { kode: '2-1150-HUTANG KREDIVO', mataUang: 'IDR', jumlah: 13631960 },
+      { kode: '2-1160-HUTANG INDODANA', mataUang: 'IDR', jumlah: 2254000 },
+      { kode: '2-1170-HUTANG PRIBADI', mataUang: 'IDR', jumlah: 14000000 },
+      { kode: '2-1200-HUTANG GAJI', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-1300-HUTANG SALES', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-1501-HUTANG GAJI PROSES PERAKITAN', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-1510-HUTANG BIAYA OVERHEAD PROSES PERAKITAN', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-2100X01-HUTANG TITIPAN ONGKIR', mataUang: 'IDR', jumlah: 0 },
-      { kode: '2-3100-UANG MUKA PESANAN PENJUALAN', mataUang: 'IDR', jumlah: 0 },
+      { kode: '2-3100-UANG MUKA PESANAN PENJUALAN', mataUang: 'IDR', jumlah: 32000000 },
       { kode: '2-1200-DEPOSIT PELANGGAN', mataUang: 'IDR', jumlah: 0 },
       { kode: '2-3699X01-DEPOSIT PELANGGAN KONSINYASI KELUAR', mataUang: 'IDR', jumlah: 0 },
+      { kode: '2-4110-PPN KELUARAN', mataUang: 'IDR', jumlah: 271068 },
+      { kode: '2-4120-HUTANG PAJAK', mataUang: 'IDR', jumlah: 0 },
+      { kode: '2-499X01-PPN BARANG MEWAH', mataUang: 'IDR', jumlah: 0 },
       { kode: '3-1100-MODAL PEMILIK', mataUang: 'IDR', jumlah: 0 },
     ];
 
@@ -7745,17 +7756,19 @@
       ['1-1210', 'PIUTANG USAHA'],
       ['1-1220', 'PIUTANG KARTU KREDIT'],
       ['1-122X01', 'PIUTANG E-MONEY'],
+      ['1-1410', 'PPN MASUKAN'],
       ['1-2010', 'PERSEDIAAN BARANG'],
       ['1-2390', 'POTONGAN BELI DAN BIAYA'],
       ['1-3010', 'PERSEDIAAN BARANG DALAM PROSES'],
       ['1-9100', 'UANG MUKA PESANAN PEMBELIAN'],
       ['1-9101', 'DANA DEPOSIT DI SUPLIER'],
-      ['2-1110', 'HUTANG USAHA'],
+      ['2-1101', 'HUTANG USAHA'],
       ['2-1300', 'HUTANG SALES'],
       ['2-1501', 'HUTANG GAJI PROSES PERAKITAN'],
       ['2-1510', 'HUTANG BIAYA OVERHEAD PROSES PERAKITAN'],
       ['2-3100', 'UANG MUKA PESANAN PENJUALAN'],
-      ['2-1200', 'DEPOSIT PELANGGAN'],
+      ['2-3101', 'DEPOSIT PELANGGAN'],
+      ['2-4110', 'PPN KELUARAN'],
       ['3-2000', 'LABA DITAHAN'],
       ['3-3000', 'LABA TAHUN BERJALAN'],
       ['3-8000', 'PRIVE'],
@@ -7797,14 +7810,14 @@
       pb_pajak: '1-1410',
       pb_biaya: '1-2390',
       pb_tunai: '1-1110',
-      pb_kredit: '2-1110',
+      pb_kredit: '2-1101',
       pb_um: '1-9100',
       pb_depSup: '1-9101',
       rp_pot: '5-199X01',
       rp_pajak: '1-1410',
       rp_biaya: '1-2390',
       rp_tunai: '1-1110',
-      rp_kredit: '2-1110',
+      rp_kredit: '2-1101',
       rp_depSup: '1-9101',
       po_titipUm: '1-9100',
       po_kasUm: '1-1110',
@@ -7819,7 +7832,7 @@
       pj_kredit: '1-1210',
       pj_komisi: '6-3020',
       pj_um: '2-3100',
-      pj_depPel: '2-1200',
+      pj_depPel: '2-3101',
       pj_hutKom: '2-1300',
       pj_bulat: '7-699X01',
       so_titipUm: '2-3100',
@@ -7833,7 +7846,7 @@
       ks_emoney: '1-122X01',
       ks_kredit: '1-1210',
       ks_komisi: '6-3020',
-      ks_depPel: '2-1200',
+      ks_depPel: '2-3101',
       ks_hutKom: '2-1300',
       ks_bulat: '7-699X01',
       tt_pajakMasukan: '1-1410',
@@ -7844,7 +7857,7 @@
       rj_tunai: '1-1110',
       rj_kredit: '1-1210',
       rj_komisi: '6-3020',
-      rj_depPel: '2-1200',
+      rj_depPel: '2-3101',
       rj_hutKom: '2-1300',
       // Hutang Piutang
       hp_potHut: '7-4000',
@@ -7860,10 +7873,10 @@
     };
 
     let settingAkunStore = {
-      PUSAT: { ...SA_DEFAULT_CONFIG },
+      UTM: { ...SA_DEFAULT_CONFIG },
       CAB1: { ...SA_DEFAULT_CONFIG },
     };
-    let settingAkunDept = 'PUSAT';
+    let settingAkunDept = 'UTM';
     let settingAkunTab = 'Data Item';
 
     function saGetAccountOptions() {
@@ -8029,10 +8042,11 @@
               <div class="classic-modal-body" style="padding:10px 14px 12px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:11px;">
                   <div style="display:flex;align-items:center;gap:8px;">
-                    <span>Unit / Toko :</span>
+                    <span>Dept / Gudang :</span>
                     <select id="saDeptSel" class="classic-select" style="width:120px;height:21px;font-size:10.5px;">
-                      <option value="PUSAT" ${settingAkunDept === 'PUSAT' ? 'selected' : ''}>PUSAT</option>
-                                          </select>
+                      <option value="UTM" ${settingAkunDept === 'UTM' ? 'selected' : ''}>UTM</option>
+                      <option value="CAB1" ${settingAkunDept === 'CAB1' ? 'selected' : ''}>CAB1</option>
+                    </select>
                   </div>
                   <div style="color:#154421;">Metode HPP : <strong>Perpetual</strong></div>
                 </div>
@@ -8046,7 +8060,7 @@
 
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;">
                   <div style="display:flex;align-items:center;gap:6px;">
-                    <button type="button" class="classic-btn" id="saCopyBtn" style="height:25px;font-size:10.5px;" ${settingAkunDept === 'PUSAT' ? 'disabled style="height:25px;font-size:10.5px;opacity:0.55;"' : ''}>Copy Setting</button>
+                    <button type="button" class="classic-btn" id="saCopyBtn" style="height:25px;font-size:10.5px;" ${settingAkunDept === 'UTM' ? 'disabled style="height:25px;font-size:10.5px;opacity:0.55;"' : ''}>Copy Setting</button>
                     <button type="button" class="classic-btn" id="saRefreshBtn" style="height:25px;font-size:10.5px;">
                       <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M13 8A5 5 0 1 1 8 3c1.5 0 2.9.7 3.8 1.8L13.5 3v4.5H9l1.6-1.6A3.4 3.4 0 1 0 11.4 8H13z" fill="#c0392b"/></svg>
                       Refresh Akun
@@ -8112,10 +8126,10 @@
         });
 
         document.getElementById('saCopyBtn').addEventListener('click', () => {
-          draft = { ...(settingAkunStore.PUSAT || SA_DEFAULT_CONFIG) };
+          draft = { ...(settingAkunStore.UTM || SA_DEFAULT_CONFIG) };
           dirty = true;
           render();
-          showToast('Setting Akun disalin dari PUSAT. Klik Simpan.');
+          showToast('Setting Akun disalin dari UTM. Klik Simpan.');
         });
 
         document.getElementById('saRefreshBtn').addEventListener('click', () => {
@@ -8814,11 +8828,72 @@
       const ketRef = isSatuan ? masterSatuanKet : (isJenis ? masterJenisKet : masterMerekKet);
       let selIdx = listRef.length ? 0 : -1;
 
-      const render = () => {
+      const cleanupAndClose = () => {
+        document.removeEventListener('keydown', onModalKey);
+        closeModal();
+        renderWorkspace();
+      };
+
+      const doDeleteSelected = () => {
+        if (selIdx < 0 || selIdx >= listRef.length) return showToast(`Pilih baris ${colLabel.toLowerCase()} dulu.`);
+        const removed = listRef.splice(selIdx, 1)[0];
+        delete ketRef[removed];
+        selIdx = Math.min(selIdx, listRef.length - 1);
+        showToast(`${colLabel} "${removed}" dihapus.`);
+        render('grid');
+      };
+
+      const onModalKey = (e) => {
+        const bd = document.getElementById('mlBackdrop');
+        if (!bd) { document.removeEventListener('keydown', onModalKey); return; }
+        const ae = document.activeElement;
+        const inInput = ae && (ae.id === 'mlNewKode' || ae.id === 'mlNewKet');
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cleanupAndClose();
+          return;
+        }
+        if (e.key === 'F9' || (e.key === 'Insert' && !inInput)) {
+          e.preventDefault();
+          const kInp = document.getElementById('mlNewKode');
+          if (kInp) kInp.focus();
+          return;
+        }
+        if (!inInput) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (selIdx < listRef.length - 1) {
+              selIdx++;
+              render('grid');
+            } else {
+              const kInp = document.getElementById('mlNewKode');
+              if (kInp) kInp.focus();
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (listRef.length && selIdx > 0) {
+              selIdx--;
+              render('grid');
+            }
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            if (listRef.length) { selIdx = 0; render('grid'); }
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            if (listRef.length) { selIdx = listRef.length - 1; render('grid'); }
+          } else if (e.key === 'Delete' || e.key === 'F12') {
+            e.preventDefault();
+            doDeleteSelected();
+          }
+        }
+      };
+
+      const render = (focusTarget = 'grid') => {
         const root = document.getElementById('modalRoot');
         root.innerHTML = `
           <div class="classic-modal-backdrop" id="mlBackdrop">
-            <div class="classic-modal" style="width:410px;">
+            <div class="classic-modal" style="width:410px;" tabindex="-1">
               <div class="classic-modal-title">
                 <span style="display:inline-flex;align-items:center;gap:6px;">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="#7c3aed"/><path d="M5 10.5L10.2 5.3L11.7 6.8L6.5 12H5V10.5Z" fill="#fff"/></svg>
@@ -8827,7 +8902,7 @@
                 <button type="button" class="classic-btn" id="mlCloseX" style="height:20px;padding:0 6px;">&times;</button>
               </div>
               <div class="classic-modal-body" style="padding:10px 12px;">
-                <div style="border:1px solid #9abca3;background:#fff;height:215px;overflow-y:auto;">
+                <div id="mlGridWrap" tabindex="0" style="border:1px solid #9abca3;background:#fff;height:215px;overflow-y:auto;outline:none;">
                   <table class="classic-grid" style="font-size:11px;">
                     <thead>
                       <tr>
@@ -8852,7 +8927,8 @@
                     </tbody>
                   </table>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                <div style="font-size:10px;color:#4f6b57;margin-top:5px;">Navigasi: &uarr;&darr; / Home / End pilih &bull; F9/Insert tambah &bull; Del hapus &bull; Esc tutup</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
                   <button type="button" class="classic-btn" id="mlBtnHapus" style="height:26px;padding:0 12px;display:inline-flex;align-items:center;gap:5px;">
                     <span style="display:inline-flex;width:13px;height:13px;border-radius:50%;background:#ef4444;color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center;line-height:1;">&minus;</span>
                     Hapus
@@ -8867,18 +8943,20 @@
           </div>
         `;
 
-        document.getElementById('mlCloseX').addEventListener('click', () => { closeModal(); renderWorkspace(); });
-        document.getElementById('mlBtnTutup').addEventListener('click', () => { closeModal(); renderWorkspace(); });
+        document.getElementById('mlCloseX').addEventListener('click', cleanupAndClose);
+        document.getElementById('mlBtnTutup').addEventListener('click', cleanupAndClose);
         root.querySelectorAll('tbody tr[data-mlidx]').forEach(tr => {
           tr.addEventListener('click', () => {
             selIdx = Number(tr.dataset.mlidx);
-            render();
+            render('grid');
           });
         });
 
+        const kInp = document.getElementById('mlNewKode');
+        const ketInp = document.getElementById('mlNewKet');
         const addNew = () => {
-          const k = document.getElementById('mlNewKode').value.trim();
-          const ket = document.getElementById('mlNewKet').value.trim();
+          const k = kInp.value.trim();
+          const ket = ketInp.value.trim();
           if (!k) return;
           if (listRef.some(x => x.toLowerCase() === k.toLowerCase())) {
             showToast(`${colLabel} "${k}" sudah terdaftar.`);
@@ -8888,28 +8966,51 @@
           ketRef[k] = ket;
           selIdx = listRef.length - 1;
           showToast(`${colLabel} "${k}" ditambahkan.`);
-          render();
+          render('kode');
         };
-        document.getElementById('mlNewKode').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNew(); });
-        document.getElementById('mlNewKet').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNew(); });
-
-        document.getElementById('mlBtnHapus').addEventListener('click', () => {
-          if (selIdx < 0 || selIdx >= listRef.length) return showToast(`Pilih baris ${colLabel.toLowerCase()} dulu.`);
-          const targetVal = listRef[selIdx];
-          const fieldKey = isSatuan ? 'satuan' : (isJenis ? 'jenis' : 'merek');
-          const usedCount = (Array.isArray(itemsData) ? itemsData : []).filter(it => String(it[fieldKey] || '').toLowerCase() === String(targetVal || '').toLowerCase()).length;
-          if (usedCount > 0) {
-            return rbShowAlert(`${colLabel} "${targetVal}" tidak dapat dihapus karena masih digunakan oleh <b>${usedCount}</b> item.`, 'Tidak Bisa Dihapus');
+        kInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!kInp.value.trim()) return;
+            if (!ketInp.value.trim()) ketInp.focus();
+            else addNew();
+          } else if (e.key === 'ArrowRight' && kInp.selectionStart === kInp.value.length) {
+            e.preventDefault();
+            ketInp.focus();
+          } else if (e.key === 'ArrowUp' && listRef.length) {
+            e.preventDefault();
+            selIdx = listRef.length - 1;
+            render('grid');
           }
-          const removed = listRef.splice(selIdx, 1)[0];
-          delete ketRef[removed];
-          selIdx = Math.min(selIdx, listRef.length - 1);
-          showToast(`${colLabel} "${removed}" dihapus.`);
-          render();
         });
+        ketInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addNew();
+          } else if (e.key === 'ArrowLeft' && ketInp.selectionStart === 0) {
+            e.preventDefault();
+            kInp.focus();
+          } else if (e.key === 'ArrowUp' && listRef.length) {
+            e.preventDefault();
+            selIdx = listRef.length - 1;
+            render('grid');
+          }
+        });
+
+        document.getElementById('mlBtnHapus').addEventListener('click', doDeleteSelected);
+
+        const selRow = root.querySelector(`tbody tr[data-mlidx="${selIdx}"]`);
+        if (selRow) selRow.scrollIntoView({ block: 'nearest' });
+        if (focusTarget === 'kode') kInp.focus();
+        else if (focusTarget === 'ket') ketInp.focus();
+        else {
+          const gw = document.getElementById('mlGridWrap');
+          if (gw) gw.focus({ preventScroll: true });
+        }
       };
 
-      render();
+      document.addEventListener('keydown', onModalKey);
+      render(listRef.length ? 'grid' : 'kode');
     }
 
     function openGrupPelangganModal() {
@@ -9335,16 +9436,18 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="width:82px;text-align:right;">Worksheet :</span>
-                  <select id="impWorksheet" class="classic-select" style="width:155px;">
-                    <option value="Sheet" ${dsImportWorksheet === 'Sheet' ? 'selected' : ''}>Sheet</option>
-                    <option value="Sheet1">Sheet1</option>
+                  <select id="impWorksheet" class="classic-select" style="width:185px;">
+                    ${(dsImportWorkbook && Array.isArray(dsImportWorkbook.SheetNames) && dsImportWorkbook.SheetNames.length
+                      ? dsImportWorkbook.SheetNames
+                      : ['Sheet', 'Sheet1']
+                    ).map(sn => `<option value="${String(sn).replace(/"/g,'&quot;')}" ${dsImportWorksheet === sn ? 'selected' : ''}>${String(sn).replace(/</g,'&lt;')}</option>`).join('')}
                   </select>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="width:82px;text-align:right;">Import Header :</span>
                   <input id="impHeader" type="checkbox" ${dsImportHeader ? 'checked' : ''} />
-                  <label style="display:inline-flex;align-items:center;gap:4px;margin-left:14px;font-size:10.5px;color:#4f6b57;cursor:pointer;" title="Uji pesan error iPos 5 saat file Excel masih terbuka">
-                    <input id="impSimLocked" type="checkbox" /> Simulasi file terbuka di Excel
+                  <label style="display:inline-flex;align-items:center;gap:4px;margin-left:14px;font-size:10.5px;color:#1e3a2b;cursor:pointer;" title="Tambahkan Jenis/Merek dari Excel otomatis ke Master jika belum terdaftar">
+                    <input id="impAutoMaster" type="checkbox" checked /> Auto-daftar Jenis/Merek baru
                   </label>
                 </div>
               </div>
@@ -9386,20 +9489,78 @@
       document.getElementById('impCloseX').addEventListener('click', closeModal);
       document.getElementById('impBtnTutup').addEventListener('click', closeModal);
       document.getElementById('impBtnBrowse').addEventListener('click', () => fileReal.click());
+      const dsParseCsvLine = (line, delim) => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) {
+            out.push(cur.trim()); cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const dsParseNum = (v) => {
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        const s = String(v == null ? '' : v).replace(/rp/gi, '').replace(/\s+/g, '').trim();
+        if (!s) return 0;
+        if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.')) || 0;
+        if (/^-?\d+(,\d+)$/.test(s)) return Number(s.replace(',', '.')) || 0;
+        return Number(s.replace(/,/g, '')) || 0;
+      };
+      const wsSelectEl = document.getElementById('impWorksheet');
       fileReal.addEventListener('change', (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         dsImportFile = f.name;
         fileTxt.value = f.name;
-        if (f.name.toLowerCase().endsWith('.csv')) {
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
+          dsImportWorkbook = null;
           const reader = new FileReader();
           reader.onload = () => { dsImportCsvText = String(reader.result || ''); };
           reader.readAsText(f);
+          wsSelectEl.innerHTML = `<option value="CSV">CSV Data</option>`;
+          dsImportWorksheet = 'CSV';
+        } else if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+          dsImportCsvText = '';
+          if (typeof XLSX === 'undefined') {
+            dsImportWorkbook = null;
+            document.getElementById('impMsgText').innerHTML = `<strong>Library Excel (SheetJS) belum termuat.</strong><br>Pastikan perangkat terhubung internet saat membuka file ini, atau simpan Excel sebagai <strong>.csv</strong> terlebih dahulu.`;
+            document.getElementById('impMsgBox').style.display = 'block';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = new Uint8Array(ev.target.result);
+              dsImportWorkbook = XLSX.read(data, { type: 'array' });
+              const names = dsImportWorkbook.SheetNames || [];
+              if (names.length) {
+                wsSelectEl.innerHTML = names.map(sn => `<option value="${String(sn).replace(/"/g,'&quot;')}">${String(sn).replace(/</g,'&lt;')}</option>`).join('');
+                dsImportWorksheet = names[0];
+                wsSelectEl.value = dsImportWorksheet;
+                showToast(`File ${f.name} terbaca (${names.length} sheet: ${names.join(', ')}).`);
+              }
+            } catch (err) {
+              dsImportWorkbook = null;
+              document.getElementById('impMsgText').innerHTML = `<strong>Gagal membaca file Excel:</strong><br>${String(err && err.message || err)}`;
+              document.getElementById('impMsgBox').style.display = 'block';
+            }
+          };
+          reader.readAsArrayBuffer(f);
         } else {
           dsImportCsvText = '';
+          dsImportWorkbook = null;
         }
       });
-      document.getElementById('impWorksheet').addEventListener('change', (e) => { dsImportWorksheet = e.target.value; });
+      wsSelectEl.addEventListener('change', (e) => { dsImportWorksheet = e.target.value; });
       document.getElementById('impHeader').addEventListener('change', (e) => { dsImportHeader = e.target.checked; });
       document.getElementById('impMsgOk').addEventListener('click', () => {
         document.getElementById('impMsgBox').style.display = 'none';
@@ -9411,169 +9572,154 @@
         );
       });
       document.getElementById('impBtnProses').addEventListener('click', () => {
-        dsImportFile = fileTxt.value.trim() || 'form data shet.xlsx';
-        const simLocked = document.getElementById('impSimLocked');
-        if (simLocked && simLocked.checked) {
-          document.getElementById('impProgress').style.width = '0%';
-          document.getElementById('impBtnInfo').style.display = 'none';
-          document.getElementById('impMsgText').innerHTML =
-            `<strong>Gagal Membuka File ${dsImportFile}.</strong><br>` +
-            `Pesanan Error : The process cannot access the file '${dsImportFile}' because it is being used by another process.`;
-          document.getElementById('impMsgBox').style.display = 'block';
-          return;
-        }
-        document.getElementById('impMsgText').innerHTML =
-          `Proses Import Selesai.<br>Untuk melihat Laporan masalah import data klik Info Proses.`;
+        dsImportFile = fileTxt.value.trim() || 'daftar harga baru.xlsx';
+        const autoMasterEl = document.getElementById('impAutoMaster');
+        const autoMaster = autoMasterEl ? autoMasterEl.checked : true;
         const prog = document.getElementById('impProgress');
         prog.style.width = '40%';
         setTimeout(() => {
           prog.style.width = '100%';
           let importedCount = 0;
           let updatedCount = 0;
+          let hasMultiLevel = false;
+          const addedJenis = [];
+          const addedMerek = [];
           const importErrors = [];
-          if (dsImportCsvText.trim()) {
-            const rawLines = dsImportCsvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-            let firstIdx = 0;
-            let forcedDelim = null;
-            if (rawLines[0] && /^sep\s*=\s*([;,\t])/i.test(rawLines[0].trim())) {
-              forcedDelim = rawLines[0].trim().match(/^sep\s*=\s*([;,\t])/i)[1];
-              firstIdx = 1;
-            }
-            const sampleLine = rawLines[firstIdx] || '';
-            const countChar = (s, ch) => (s.split(ch).length - 1);
-            const delim = forcedDelim || (
-              countChar(sampleLine, '\t') > Math.max(countChar(sampleLine, ';'), countChar(sampleLine, ',')) ? '\t'
-                : (countChar(sampleLine, ';') > countChar(sampleLine, ',') ? ';' : ',')
-            );
-            const parseDsLine = (line) => {
-              const out = []; let cur = ''; let inQ = false;
-              for (let k = 0; k < line.length; k++) {
-                const ch = line[k];
-                if (ch === '"') {
-                  if (inQ && line[k + 1] === '"') { cur += '"'; k++; }
-                  else inQ = !inQ;
-                } else if (ch === delim && !inQ) {
-                  out.push(cur.trim()); cur = '';
-                } else { cur += ch; }
-              }
-              out.push(cur.trim());
-              return out;
-            };
-            const parseIdNum = (val) => {
-              if (typeof val === 'number') return isFinite(val) ? val : 0;
-              let s = String(val ?? '').replace(/Rp/gi, '').replace(/\s+/g, '').trim();
-              if (!s) return 0;
-              // Format ribuan Indonesia: 32.550 atau 1.250.000,50
-              if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
-                s = s.replace(/\./g, '').replace(',', '.');
-              } else if (s.includes(',') && !s.includes('.')) {
-                s = s.replace(',', '.');
-              } else {
-                s = s.replace(/,/g, '');
-              }
-              const n = Number(s);
-              return isFinite(n) ? n : 0;
-            };
-            const normHdr = (h) => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            const headerCols = parseDsLine(rawLines[firstIdx] || '').map(normHdr);
-            const looksLikeHeader = headerCols.some(h => h === 'kodeitem' || h === 'kode' || h === 'namaitem' || h === 'hargapokok' || h === 'hargalevel1');
-            const useHeader = looksLikeHeader && !dsImportHeader;
-            const colMap = {};
-            if (useHeader) {
-              headerCols.forEach((h, idx) => { if (h && colMap[h] === undefined) colMap[h] = idx; });
-            }
-            const pick = (cols, keys, fallbackIdx) => {
-              if (useHeader) {
-                for (const k of keys) {
-                  if (colMap[k] !== undefined && cols[colMap[k]] !== undefined) return cols[colMap[k]];
-                }
-              }
-              return fallbackIdx !== undefined && cols[fallbackIdx] !== undefined ? cols[fallbackIdx] : '';
-            };
-            const is17Col = !useHeader && parseDsLine(rawLines[firstIdx] || '').length >= 16;
-            const startIdx = useHeader ? (firstIdx + 1) : firstIdx;
-            for (let i = startIdx; i < rawLines.length; i++) {
-              const cols = parseDsLine(rawLines[i]);
-              const kode = String(pick(cols, ['kodeitem', 'kode'], 0)).trim();
-              if (!kode) continue;
-              const obj = {
-                kode,
-                barcode: String(pick(cols, ['barcode'], 1)).trim(),
-                nama: String(pick(cols, ['namaitem', 'nama'], 2)).trim() || kode,
-                jenis: String(pick(cols, ['jenis', 'kategori'], 3)).trim(),
-                merek: String(pick(cols, ['merek', 'brand'], 4)).trim(),
-                rak: String(pick(cols, ['rak'], 5)).trim(),
-                konversi: parseIdNum(pick(cols, ['konversi'], is17Col ? 6 : undefined)) || 1,
-                tipe: String(pick(cols, ['tipeitem', 'tipe'], is17Col ? 7 : 6)).trim() || 'INV',
-                satuan: String(pick(cols, ['satuan'], is17Col ? 8 : 7)).trim() || 'PCS',
-                hpp: parseIdNum(pick(cols, ['hargapokok', 'hpp'], is17Col ? 9 : 8)),
-                jual: parseIdNum(pick(cols, ['hargalevel1', 'level1umum', 'level1', 'hargajual', 'jual'], is17Col ? 10 : 9)),
-                jualLv2: parseIdNum(pick(cols, ['hargalevel2', 'level2grosir', 'level2'], is17Col ? 11 : undefined)),
-                jualLv3: parseIdNum(pick(cols, ['hargalevel3', 'level3reseller', 'level3'], is17Col ? 12 : undefined)),
-                jualLv4: parseIdNum(pick(cols, ['hargalevel4', 'level4'], is17Col ? 13 : undefined)),
-                ket: String(pick(cols, ['keterangan', 'ket'], is17Col ? 14 : 10)).trim(),
-                poin: parseIdNum(pick(cols, ['poin'], is17Col ? 15 : 11)),
-                komisiSales: parseIdNum(pick(cols, ['komisisales', 'komisi'], is17Col ? 16 : 12)),
-                stok: 0, systemHpp: 'FIFO', stokMin: 0, status: 'Masih Dijual'
-              };
-              const existingMaster = itemsData.find(x => x.kode.toUpperCase() === obj.kode.toUpperCase());
-              // Validasi Jenis & Merek terhadap Master Kategori/Jenis & Merek
-              const matchedJenis = obj.jenis ? masterJenis.find(j => j.toLowerCase() === obj.jenis.trim().toLowerCase()) : '';
-              const matchedMerek = obj.merek ? masterMerek.find(m => m.toLowerCase() === obj.merek.trim().toLowerCase()) : '';
-              if (obj.jenis && !matchedJenis) {
-                importErrors.push(`GAGAL [Baris ${i + 1}] Kode "${obj.kode}": Jenis "${obj.jenis}" tidak terdaftar di Master Kategori/Jenis.`);
-                continue;
-              }
-              if (obj.merek && !matchedMerek) {
-                importErrors.push(`GAGAL [Baris ${i + 1}] Kode "${obj.kode}": Merek "${obj.merek}" tidak terdaftar di Master Merek.`);
-                continue;
-              }
-              if (matchedJenis) obj.jenis = matchedJenis;
-              if (matchedMerek) obj.merek = matchedMerek;
+          let matrix = [];
 
-              if (existingMaster) {
-                // Patokan di Kode Item: update semua kolom yang ada di file import termasuk Harga Level 1-4, Rak, Konversi, Poin, Komisi
-                dsDraft[existingMaster.kode] = {
-                  ...dsDraft[existingMaster.kode],
-                  barcode: obj.barcode || existingMaster.barcode || '',
-                  nama: obj.nama || existingMaster.nama,
-                  jenis: obj.jenis || existingMaster.jenis,
-                  merek: obj.merek || existingMaster.merek,
-                  rak: obj.rak || existingMaster.rak || '',
-                  konversi: obj.konversi || existingMaster.konversi || 1,
-                  tipe: obj.tipe || existingMaster.tipe || 'INV',
-                  satuan: obj.satuan || existingMaster.satuan || 'PCS',
-                  hpp: obj.hpp,
-                  jual: obj.jual,
-                  jualLv2: obj.jualLv2 || existingMaster.jualLv2 || 0,
-                  jualLv3: obj.jualLv3 || existingMaster.jualLv3 || 0,
-                  jualLv4: obj.jualLv4 || existingMaster.jualLv4 || 0,
-                  ket: obj.ket || existingMaster.ket || '',
-                  poin: obj.poin,
-                  komisiSales: obj.komisiSales,
+          if (dsImportWorkbook && dsImportWorkbook.Sheets) {
+            const sheetName = wsSelectEl.value || dsImportWorksheet || dsImportWorkbook.SheetNames[0];
+            const wsObj = dsImportWorkbook.Sheets[sheetName];
+            if (wsObj && typeof XLSX !== 'undefined') {
+              matrix = XLSX.utils.sheet_to_json(wsObj, { header: 1, defval: '', raw: true });
+            } else {
+              importErrors.push(`Sheet "${sheetName}" tidak ditemukan di workbook.`);
+            }
+          } else if (dsImportCsvText.trim()) {
+            const rawLines = dsImportCsvText.split(/\r?\n/).filter(l => l.trim());
+            if (rawLines.length) {
+              const first = rawLines[0];
+              const delim = (first.split(';').length > first.split(',').length) ? ';' : (first.includes('\t') && !first.includes(',') ? '\t' : ',');
+              matrix = rawLines.map(l => dsParseCsvLine(l, delim));
+            }
+          }
+
+          if (matrix.length) {
+            const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+            const headerRowIdx = matrix.findIndex(r => Array.isArray(r) && r.some(c => {
+              const n = norm(c);
+              return n === 'kodeitem' || n === 'kode' || n === 'namaitem';
+            }));
+            const useHeaderMap = headerRowIdx >= 0;
+            const colMap = {};
+            if (useHeaderMap) {
+              matrix[headerRowIdx].forEach((h, idx) => {
+                const n = norm(h);
+                if (n === 'kodeitem' || n === 'kode') colMap.kode = idx;
+                else if (n === 'barcode') colMap.barcode = idx;
+                else if (n === 'namaitem' || n === 'nama') colMap.nama = idx;
+                else if (n === 'jenis' || n === 'kategori') colMap.jenis = idx;
+                else if (n === 'merek' || n === 'merk') colMap.merek = idx;
+                else if (n === 'rak') colMap.rak = idx;
+                else if (n === 'konversi') colMap.konversi = idx;
+                else if (n === 'tipeitem' || n === 'tipe') colMap.tipe = idx;
+                else if (n === 'satuan') colMap.satuan = idx;
+                else if (n === 'hargapokok' || n === 'hpp' || n === 'hargabeli') colMap.hpp = idx;
+                else if (n === 'hargalevel1' || n === 'level1' || n === 'hargajual' || n === 'jual') colMap.jual = idx;
+                else if (n === 'hargalevel2' || n === 'level2') colMap.jualLv2 = idx;
+                else if (n === 'hargalevel3' || n === 'level3') colMap.jualLv3 = idx;
+                else if (n === 'hargalevel4' || n === 'level4') colMap.jualLv4 = idx;
+                else if (n === 'keterangan' || n === 'ket') colMap.ket = idx;
+                else if (n === 'poin') colMap.poin = idx;
+                else if (n === 'komisisales' || n === 'komisi') colMap.komisiSales = idx;
+              });
+            }
+
+            if (dsImportWorkbook && (!useHeaderMap || colMap.kode === undefined)) {
+              importErrors.push(`Sheet "${wsSelectEl.value || dsImportWorksheet}" bukan format tabel import (header "Kode Item" / "Nama Item" tidak ditemukan). Pilih sheet data seperti "Sheet" atau "PERDANA".`);
+            } else {
+              const startIdx = useHeaderMap ? (headerRowIdx + 1) : (dsImportHeader ? 0 : 1);
+              const pick = (row, key, fallbackIdx) => {
+                const idx = useHeaderMap ? colMap[key] : fallbackIdx;
+                return (idx !== undefined && idx >= 0 && row[idx] !== undefined) ? row[idx] : '';
+              };
+              for (let i = startIdx; i < matrix.length; i++) {
+                const cols = matrix[i] || [];
+                const kodeVal = String(pick(cols, 'kode', 0) || '').trim();
+                if (!kodeVal) continue;
+                const obj = {
+                  kode: kodeVal,
+                  barcode: String(pick(cols, 'barcode', 1) || '').trim(),
+                  nama: String(pick(cols, 'nama', 2) || kodeVal).trim(),
+                  jenis: String(pick(cols, 'jenis', 3) || '').trim(),
+                  merek: String(pick(cols, 'merek', 4) || '').trim(),
+                  rak: String(pick(cols, 'rak', 5) || '').trim(),
+                  konversi: Math.max(1, dsParseNum(pick(cols, 'konversi', -1)) || 1),
+                  tipe: String(pick(cols, 'tipe', 6) || 'INV').trim().toUpperCase(),
+                  satuan: String(pick(cols, 'satuan', 7) || 'PCS').trim().toUpperCase(),
+                  hpp: dsParseNum(pick(cols, 'hpp', 8)),
+                  jual: dsParseNum(pick(cols, 'jual', 9)),
+                  jualLv2: dsParseNum(pick(cols, 'jualLv2', -1)),
+                  jualLv3: dsParseNum(pick(cols, 'jualLv3', -1)),
+                  jualLv4: dsParseNum(pick(cols, 'jualLv4', -1)),
+                  ket: String(pick(cols, 'ket', 10) || '').trim(),
+                  poin: dsParseNum(pick(cols, 'poin', 11)),
+                  komisiSales: dsParseNum(pick(cols, 'komisiSales', 12)),
+                  stok: 0, systemHpp: 'FIFO', stokMin: 0, status: 'Masih Dijual'
                 };
-                updatedCount++;
-              } else {
-                const existingDraftIdx = dsPendingNewRows.findIndex(x => x.kode.toUpperCase() === obj.kode.toUpperCase());
-                if (existingDraftIdx >= 0) dsPendingNewRows[existingDraftIdx] = obj;
-                else dsPendingNewRows.push(obj);
-                importedCount++;
+                if (obj.jualLv2 > 0 || obj.jualLv3 > 0 || obj.jualLv4 > 0) hasMultiLevel = true;
+
+                const existingMaster = itemsData.find(x => x.kode.toUpperCase() === obj.kode.toUpperCase());
+                let matchedJenis = obj.jenis ? masterJenis.find(j => j.toLowerCase() === obj.jenis.toLowerCase()) : '';
+                let matchedMerek = obj.merek ? masterMerek.find(m => m.toLowerCase() === obj.merek.toLowerCase()) : '';
+                if (obj.jenis && !matchedJenis) {
+                  if (autoMaster) { masterJenis.push(obj.jenis); matchedJenis = obj.jenis; addedJenis.push(obj.jenis); }
+                  else { importErrors.push(`GAGAL [Baris ${i + 1}] Kode "${obj.kode}": Jenis "${obj.jenis}" tidak terdaftar di Master Kategori/Jenis.`); continue; }
+                }
+                if (obj.merek && !matchedMerek) {
+                  if (autoMaster) { masterMerek.push(obj.merek); matchedMerek = obj.merek; addedMerek.push(obj.merek); }
+                  else { importErrors.push(`GAGAL [Baris ${i + 1}] Kode "${obj.kode}": Merek "${obj.merek}" tidak terdaftar di Master Merek.`); continue; }
+                }
+                if (matchedJenis) obj.jenis = matchedJenis;
+                if (matchedMerek) obj.merek = matchedMerek;
+
+                if (existingMaster) {
+                  dsDraft[existingMaster.kode] = {
+                    ...dsDraft[existingMaster.kode],
+                    nama: obj.nama || existingMaster.nama,
+                    barcode: obj.barcode || existingMaster.barcode,
+                    rak: obj.rak || existingMaster.rak,
+                    konversi: obj.konversi,
+                    tipe: obj.tipe || existingMaster.tipe,
+                    satuan: obj.satuan || existingMaster.satuan,
+                    hpp: obj.hpp,
+                    jual: obj.jual,
+                    jualLv2: obj.jualLv2,
+                    jualLv3: obj.jualLv3,
+                    jualLv4: obj.jualLv4,
+                    ket: obj.ket || existingMaster.ket,
+                    poin: obj.poin,
+                    komisiSales: obj.komisiSales,
+                    jenis: obj.jenis || existingMaster.jenis,
+                    merek: obj.merek || existingMaster.merek,
+                  };
+                  updatedCount++;
+                } else {
+                  const existingDraftIdx = dsPendingNewRows.findIndex(x => x.kode.toUpperCase() === obj.kode.toUpperCase());
+                  if (existingDraftIdx >= 0) dsPendingNewRows[existingDraftIdx] = obj;
+                  else dsPendingNewRows.push(obj);
+                  importedCount++;
+                }
               }
             }
           } else {
-            const sample = {
-              kode: 'vtk1', barcode: '', nama: 'tri 1 gb 5 hari', jenis: 'MKN', merek: 'INDOFOOD',
-              rak: '', tipe: 'INV', satuan: 'PCS', hpp: 0, jual: 0, ket: '', poin: 0, komisiSales: 0,
-              stok: 0, systemHpp: 'FIFO', stokMin: 0, status: 'Masih Dijual'
-            };
-            if (!itemsData.some(x => x.kode.toLowerCase() === 'vtk1') && !dsPendingNewRows.some(x => x.kode.toLowerCase() === 'vtk1')) {
-              dsPendingNewRows.push(sample);
-            }
-            importedCount = 1;
+            importErrors.push('Tidak ada baris data valid yang dapat diimpor. Silakan klik Browse untuk memilih file .xlsx atau .csv.');
           }
+
           if (importedCount > 0 || updatedCount > 0) {
             dsDirty = true;
-            dsSavedReport = null; // Info Proses samping Tutup tetap tersembunyi sampai klik Simpan!
+            dsSavedReport = null;
+            if (hasMultiLevel) dsTipeHarga = 'Level Harga';
           }
           dsImportDone = true;
           const reportLines = [];
@@ -9583,13 +9729,18 @@
           } else {
             reportLines.push('Tidak ada Error pada proses Import data.');
           }
+          if (addedJenis.length) reportLines.push(`Jenis baru didaftarkan otomatis: ${addedJenis.join(', ')}.`);
+          if (addedMerek.length) reportLines.push(`Merek baru didaftarkan otomatis: ${addedMerek.join(', ')}.`);
           if (importedCount > 0 || updatedCount > 0) {
-            reportLines.push(`Item baru dimuat: ${importedCount}, Item diperbarui: ${updatedCount}.`);
+            reportLines.push(`Item baru dimuat: ${importedCount}, Item diperbarui: ${updatedCount}. (Klik tombol "Simpan" pada Datasheet untuk menyimpan permanen ke Master Item.)`);
           }
           dsImportReport = {
             subtitle: 'Proses Import Selesai.\nLaporan Import dapat dilihat dibawah ini :',
             text: reportLines.join('\n')
           };
+          document.getElementById('impMsgText').innerHTML = (importedCount > 0 || updatedCount > 0)
+            ? `Proses Import Selesai.<br><strong>${importedCount}</strong> item baru dimuat, <strong>${updatedCount}</strong> diperbarui.<br>Klik <strong>Info Proses</strong> untuk laporan detail, lalu klik <strong>Simpan</strong> di Datasheet.`
+            : `Tidak ada item yang diimpor.<br>Klik <strong>Info Proses</strong> untuk melihat alasannya.`;
           document.getElementById('impMsgBox').style.display = 'block';
           document.getElementById('impBtnInfo').style.display = 'inline-flex';
           renderWorkspace();
@@ -9604,7 +9755,7 @@
       const schema = DS_SCHEMAS[dsTipeHarga] || DS_SCHEMAS['Satu Harga'];
       const headers = schema.map(c => c.label);
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\uFEFFsep=,\r\n' + [headers.map(esc).join(',')]
+      const csv = '\uFEFF' + [headers.map(esc).join(',')]
         .concat(rows.map(r => schema.map(c => esc(r[c.k] ?? (c.type === 'number' ? 0 : ''))).join(',')))
         .join('\r\n');
       const slug = dsTipeHarga.toLowerCase().replace(/\s+/g, '_');
@@ -10390,7 +10541,7 @@
               <div class="home-topbar">
                 <div class="home-greet">
                   <div class="home-greet-title">Menu Utama &mdash; EraPos Profesional</div>
-                  <div class="home-greet-sub">${nowWibDate} &bull; ${nowWibTime} WIB &bull; Toko: PUSAT &bull; Database: DEFAULT</div>
+                  <div class="home-greet-sub">${nowWibDate} &bull; ${nowWibTime} WIB &bull; Lokasi: UTM &bull; Database: DEFAULT</div>
                 </div>
                 <div class="home-banner-switch" title="Bandingkan tampilan banner sebelum dan sesudah dipasang">
                   <button type="button" class="home-sw-btn ${effectiveBannerMode === 'empty' ? 'active' : ''}" data-hbm="empty">Belum Dipasang</button>
@@ -10722,40 +10873,16 @@
         document.getElementById('btnDaftarItemDup').addEventListener('click', () => {
           const src = itemsData.find(x => x.kode === selectedItemKode);
           if (!src) return;
-          let copyKode = src.kode + '-COPY';
-          let seq = 2;
-          while (itemsData.some(x => x.kode.toUpperCase() === copyKode.toUpperCase())) {
-            copyKode = `${src.kode}-COPY${seq++}`;
-          }
-          itemsData.unshift({
-            ...src,
-            kode: copyKode,
-            barcode: '',
-            nama: src.nama + ' (Copy)',
-            stok: 0,
-            systemHpp: 'FIFO'
-          });
+          const copyKode = src.kode + '-COPY';
+          itemsData.unshift({ ...src, kode: copyKode, nama: src.nama + ' (Copy)' });
           selectedItemKode = copyKode;
-          showToast(`Item diduplikasi: ${copyKode} (Stok direset ke 0, Barcode dikosongkan).`);
+          showToast(`Item diduplikasi: ${copyKode}`);
           renderWorkspace();
         });
         document.getElementById('btnDaftarItemDel').addEventListener('click', () => {
           if (!selectedItemKode) return;
-          const target = itemsData.find(x => x.kode === selectedItemKode);
-          if (!target) return;
-          const fifoList = (window.fifoLayers && Array.isArray(window.fifoLayers[selectedItemKode])) ? window.fifoLayers[selectedItemKode] : [];
-          const activeFifoQty = fifoList.reduce((s, l) => s + Number(l.qtySisa || 0), 0);
-          if (Number(target.stok || 0) > 0 || activeFifoQty > 0) {
-            return rbShowAlert(
-              `Item <b>${selectedItemKode}</b> tidak dapat dihapus karena masih memiliki stok <b>${target.stok || 0}</b> atau layer FIFO aktif (<b>${activeFifoQty}</b>).<br>Nolkan stok melalui Penjualan/Opname terlebih dahulu.`,
-              'Proteksi Hapus & Layer FIFO'
-            );
-          }
-          if (window.fifoLayers && window.fifoLayers[selectedItemKode]) {
-            delete window.fifoLayers[selectedItemKode];
-          }
           itemsData = itemsData.filter(x => x.kode !== selectedItemKode);
-          showToast(`Item ${selectedItemKode} dihapus.`);
+          showToast(`Item ${selectedItemKode} dihapus dari simulasi.`);
           selectedItemKode = itemsData[0] ? itemsData[0].kode : '';
           renderWorkspace();
         });
@@ -10825,8 +10952,6 @@
           <div class="f-row">
             <div class="f-label">Kode Item :</div>
             <input id="frmKode" class="classic-input" style="width:170px;${ed ? 'background:#f4faf6;' : ''}" value="${ed ? ed.kode : ''}" placeholder="Contoh: TSEL10" ${ed ? 'readonly' : ''} />
-            <span style="margin-left:10px;color:#154421;font-size:11px;">Barcode :</span>
-            <input id="frmBarcode" class="classic-input" style="width:140px;" value="${ed ? (ed.barcode || '') : ''}" placeholder="Scan / ketik..." />
           </div>
           <div class="f-row">
             <div class="f-label">Nama Item :</div>
@@ -10871,10 +10996,7 @@
           </div>
         ` : itemFormSubTab === 'Satuan & Harga Jual' ? `
           <div class="f-row"><div class="f-label">Satuan Dasar :</div><input id="frmSatuan" class="classic-input" style="width:140px;" value="${ed ? ed.satuan : 'PCS'}" /></div>
-          ${(() => {
-            const hasActiveFifo = !!(ed && window.fifoLayers && Array.isArray(window.fifoLayers[ed.kode]) && window.fifoLayers[ed.kode].some(l => Number(l.qtySisa || 0) > 0));
-            return `<div class="f-row"><div class="f-label">Harga Pokok :</div><input id="frmHpp" type="number" class="classic-input num" style="width:140px;${hasActiveFifo ? 'background:#eef5f0;color:#415c48;' : ''}" value="${ed ? ed.hpp : 0}" ${hasActiveFifo ? 'readonly title="Dikunci: HPP mengikuti layer FIFO aktif"' : ''} />${hasActiveFifo ? '<span style="margin-left:6px;font-size:9.5px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #86efac;padding:1px 6px;">FIFO Aktif</span>' : ''}</div>`;
-          })()}
+          <div class="f-row"><div class="f-label">Harga Pokok :</div><input id="frmHpp" type="number" class="classic-input num" style="width:140px;" value="${ed ? ed.hpp : 0}" /></div>
           <div class="f-row"><div class="f-label">Harga Jual :</div><input id="frmJual" type="number" class="classic-input num" style="width:140px;" value="${ed ? ed.jual : 0}" /></div>
           <div class="f-row"><div class="f-label">Stok Minimum :</div><input id="frmStokMin" type="number" class="classic-input num" style="width:140px;" value="${ed ? ed.stokMin : 0}" /></div>
         ` : `<div style="color:#4f6b57;font-size:11px;padding:6px 0;">Sub-tab <strong>${itemFormSubTab}</strong> siap diisi sesuai kebutuhan saat tahap SQL &amp; backend.</div>`;
@@ -10924,7 +11046,7 @@
           const status = (document.querySelector('input[name="frmStatus"]:checked') || {}).value || (ed ? ed.status : 'Masih Dijual');
           const obj = {
             kode,
-            barcode: (document.getElementById('frmBarcode') ? document.getElementById('frmBarcode').value.trim() : (ed ? (ed.barcode || '') : '')),
+            barcode: ed ? ed.barcode : '',
             nama,
             stok: ed ? ed.stok : 0,
             satuan: (document.getElementById('frmSatuan') || {}).value || (ed ? ed.satuan : 'PCS'),
@@ -11032,26 +11154,7 @@
           </div>
         `;
 
-        const fifoArr = (kartuStokLoaded && itemObj && window.fifoLayers && Array.isArray(window.fifoLayers[itemObj.kode]))
-          ? window.fifoLayers[itemObj.kode] : [];
-        const baseLedger = (kartuStokLoaded && itemObj) ? (kartuStokLedger[itemObj.kode] || { saldoAwal: 0, rows: [] }) : null;
-        const ledger = baseLedger ? (fifoArr.length > 0 && baseLedger.rows.length === 0
-          ? {
-              saldoAwal: 0,
-              rows: fifoArr.map((l, idx) => ({
-                noTrx: l.refNo || ('FIFO-' + (idx + 1)),
-                tgl: l.tgl || '-',
-                tipe: String(l.refNo || '').startsWith('SALDO') || String(l.refNo || '').startsWith('SA-') ? 'SA' : 'BL',
-                baris: idx + 1,
-                ket: `Layer FIFO (Sisa: ${fmtRp(Number(l.qtySisa || 0))})`,
-                masuk: Number(l.qtyMasuk != null ? l.qtyMasuk : (l.qtySisa || 0)),
-                keluar: Math.max(0, Number(l.qtyMasuk != null ? l.qtyMasuk : (l.qtySisa || 0)) - Number(l.qtySisa || 0)),
-                hppLayer: Number(l.harga || 0),
-                sisaLayer: Number(l.qtySisa || 0),
-                pihak: l.sumber || '-'
-              }))
-            }
-          : baseLedger) : null;
+        const ledger = (kartuStokLoaded && itemObj) ? (kartuStokLedger[itemObj.kode] || { saldoAwal: 0, rows: [] }) : null;
         let running = ledger ? ledger.saldoAwal : 0;
         let totalMasuk = 0;
         let totalKeluar = 0;
@@ -11068,23 +11171,25 @@
           <table class="classic-grid">
             <thead>
               <tr>
-                <th style="width:130px;">No Transaksi</th>
-                <th style="width:96px;">Tanggal</th>
-                <th class="ctr" style="width:46px;">Tipe</th>
-                <th class="ctr" style="width:42px;">Baris</th>
-                <th>Keterangan / Lot FIFO</th>
-                <th class="num" style="width:76px;">Masuk</th>
-                <th class="num" style="width:76px;">Keluar</th>
-                <th class="num" style="width:76px;">Saldo</th>
-                <th class="num" style="width:92px;">HPP Layer</th>
-                <th class="num" style="width:70px;">Sisa Lot</th>
-                <th style="width:140px;">Supplier/Pelanggan</th>
+                <th class="ctr" style="width:24px;"></th>
+                <th style="width:125px;">No Transaksi</th>
+                <th style="width:72px;">Kantor</th>
+                <th style="width:105px;">Tanggal</th>
+                <th class="ctr" style="width:52px;">Tipe</th>
+                <th class="ctr" style="width:52px;">Baris</th>
+                <th>Keterangan</th>
+                <th class="num" style="width:82px;">Masuk</th>
+                <th class="num" style="width:82px;">Keluar</th>
+                <th class="num" style="width:82px;">Saldo</th>
+                <th style="width:155px;">Supplier/Pelanggan</th>
               </tr>
             </thead>
             <tbody>
               ${computedRows.map((r, i) => `
                 <tr data-kidx="${i}" class="${i === selectedKartuRowIdx ? 'selected' : ''}">
+                  <td class="ctr" style="color:#1f642f;font-size:9px;">${i === selectedKartuRowIdx ? '&#9654;' : ''}</td>
                   <td>${r.noTrx}</td>
+                  <td>${r.kantor}</td>
                   <td>${r.tgl}</td>
                   <td class="ctr">${r.tipe}</td>
                   <td class="ctr">${r.baris}</td>
@@ -11092,8 +11197,6 @@
                   <td class="num">${r.masuk ? fmtRp(r.masuk) : '0'}</td>
                   <td class="num">${r.keluar ? fmtRp(r.keluar) : '0'}</td>
                   <td class="num" style="font-weight:600;">${fmtRp(r.saldo)}</td>
-                  <td class="num">${r.hppLayer ? fmtRp(r.hppLayer) : '-'}</td>
-                  <td class="num">${r.sisaLayer != null ? fmtRp(r.sisaLayer) : '-'}</td>
                   <td>${r.pihak}</td>
                 </tr>
               `).join('')}
@@ -12261,7 +12364,7 @@
           ? ['Pembelian', 'Tagihan Konsinyasi Masuk']
           : ['Penjualan', 'Tagihan Konsinyasi Keluar'];
         const curTipe = isUtang ? sauTipe : sapTipe;
-        const defaultAkun = isUtang ? '2-1110' : '1-1210';
+        const defaultAkun = isUtang ? '2-1101' : '1-1210';
         const dataArr = isUtang ? saldoAwalUtangData : saldoAwalPiutangData;
         const selIdx = isUtang ? sauSelectedIdx : sapSelectedIdx;
         const isDirty = isUtang ? sauDirty : sapDirty;
@@ -13514,9 +13617,9 @@
               <button type="button" class="classic-btn" id="btnDsalPickEntity" style="height:22px;padding:0 7px;" title="Cari ${isPel ? 'Pelanggan' : 'Supplier'}">
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6.8" cy="6.8" r="4.5" stroke="#1f642f" stroke-width="1.6"/><line x1="10.2" y1="10.2" x2="14" y2="14" stroke="#1f642f" stroke-width="1.6" stroke-linecap="round"/></svg>
               </button>
-              <span style="margin-left:4px;width:54px;text-align:right;color:#154421;">Toko :</span>
+              <span style="margin-left:4px;width:54px;text-align:right;color:#154421;">Gudang :</span>
               <select id="dsalGudangSel" class="classic-select" style="width:130px;">
-                <option value="PUSAT" ${dsalGudang === 'PUSAT' ? 'selected' : ''}>PUSAT</option>
+                <option value="UTM" ${dsalGudang === 'UTM' ? 'selected' : ''}>UTM</option>
               </select>
               <button type="button" class="classic-btn" id="btnDsalProses" style="height:24px;padding:0 12px;display:inline-flex;align-items:center;gap:5px;font-weight:600;">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" fill="#0d9488"/><circle cx="8" cy="8" r="2.2" fill="#fff"/></svg>
@@ -15289,7 +15392,7 @@
           <div class="co-sheet-head">
             <div>
               <div class="co-sheet-title">STOK OPNAME VOUCHER</div>
-              <div class="co-sheet-sub">${tokoName} &bull; Toko: PUSAT</div>
+              <div class="co-sheet-sub">${tokoName} &bull; Lokasi: UTM</div>
             </div>
             <div class="co-sheet-date">
               <div>Tanggal: <strong>${coEscape(tglText)}</strong></div>
@@ -17480,7 +17583,7 @@
       if (ex) { poState.activeTabId = ex.id; renderAll(); return; }
       poState.drafts['po-new'] = {
         isNew: true, no: 'Auto', tgl: poTodayIso(), jam: poNowTime(), tglKirim: '',
-        jenisPo: 'Pembelian', gudang: 'PUSAT', dept: 'PUSAT', user: 'ADMIN',
+        jenisPo: 'Pembelian', gudang: 'UTM', dept: 'UTM', user: 'ADMIN',
         kdSupp: '', namaSupp: '', ket: '',
         potPersen: 0, potNotaPersen: 0, potNotaNominal: 0, titipDp: 0,
         akunKasKode: '1-1110', akunUmKode: '1-9100',
@@ -17505,7 +17608,7 @@
       tabObj.title = 'Tambah Pesanan Pembelian';
       poState.drafts[newId] = {
         isNew: true, no: 'Auto', tgl: poTodayIso(), jam: poNowTime(), tglKirim: '',
-        jenisPo: 'Pembelian', gudang: 'PUSAT', dept: 'PUSAT', user: 'ADMIN',
+        jenisPo: 'Pembelian', gudang: 'UTM', dept: 'UTM', user: 'ADMIN',
         kdSupp: '', namaSupp: '', ket: '',
         potPersen: 0, potNotaPersen: 0, potNotaNominal: 0, titipDp: 0,
         akunKasKode: '1-1110', akunUmKode: '1-9100',
@@ -17567,7 +17670,7 @@
         savedObj.jam = poNowTime();
         const [yyyy, mm] = (savedObj.tgl || poTodayIso()).split('-');
         const seq = String(poListData.length + 1).padStart(4, '0');
-        savedObj.no = `${seq}/PB/${savedObj.gudang || 'PUSAT'}/${mm}${yyyy.slice(2)}`;
+        savedObj.no = `${seq}/PB/${savedObj.gudang || 'UTM'}/${mm}${yyyy.slice(2)}`;
         poListData.unshift(savedObj);
         poState.selectedNo = savedObj.no;
         const newTabId = 'po-' + savedObj.no;
@@ -18110,24 +18213,10 @@
       return window.fifoLayers;
     };
 
-    window.eraposNowWibIso = function(dateOverride) {
-      const now = new Date();
-      const wibMs = now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000;
-      const wib = new Date(wibMs);
-      const p = n => String(n).padStart(2, '0');
-      const dStr = (dateOverride && /^\d{4}-\d{2}-\d{2}/.test(String(dateOverride)))
-        ? String(dateOverride).slice(0, 10)
-        : `${wib.getUTCFullYear()}-${p(wib.getUTCMonth() + 1)}-${p(wib.getUTCDate())}`;
-      return `${dStr}T${p(wib.getUTCHours())}:${p(wib.getUTCMinutes())}:${p(wib.getUTCSeconds())}+07:00`;
-    };
-
     window.fifoSortLayers = function(kode) {
       const arr = window.fifoLayers[kode];
       if (!Array.isArray(arr)) return;
       arr.sort((a, b) => {
-        const msA = a.tx_at ? Date.parse(a.tx_at) : Date.parse(`${String(a.tgl || '2026-01-01').slice(0, 10)}T00:00:00+07:00`);
-        const msB = b.tx_at ? Date.parse(b.tx_at) : Date.parse(`${String(b.tgl || '2026-01-01').slice(0, 10)}T00:00:00+07:00`);
-        if (Number.isFinite(msA) && Number.isFinite(msB) && msA !== msB) return msA - msB;
         const ta = String(a.tgl || ''), tb = String(b.tgl || '');
         if (ta !== tb) return ta.localeCompare(tb);
         return (Number(a.seq) || 0) - (Number(b.seq) || 0);
@@ -18150,17 +18239,14 @@
       }
     };
 
-    window.fifoAddLayer = function(kode, refNo, tgl, qty, unitCost, txAtWib) {
+    window.fifoAddLayer = function(kode, refNo, tgl, qty, unitCost) {
       const q = Math.max(0, Number(qty) || 0);
       if (q <= 0) return;
       const arr = window.fifoEnsureSeed(kode);
       const maxSeq = arr.reduce((mx, l) => Math.max(mx, Number(l.seq) || 0), 0);
-      const cleanTgl = String(tgl || '2026-01-01').slice(0, 10);
-      const txAt = txAtWib || window.eraposNowWibIso(cleanTgl);
       arr.push({
         refNo: String(refNo || ''),
-        tgl: cleanTgl,
-        tx_at: txAt,
+        tgl: String(tgl || '2026-01-01').slice(0, 10),
         seq: maxSeq + 1,
         qtyMasuk: q,
         qtySisa: q,
@@ -18168,44 +18254,6 @@
       });
       window.fifoSortLayers(kode);
       window.fifoSyncItemHpp(kode);
-    };
-
-    window.fifoConsumeByRef = function(kode, qty, refNo) {
-      const needInit = Math.max(0, Number(qty) || 0);
-      if (!refNo || needInit <= 0) return window.fifoConsume(kode, qty);
-      const arr = window.fifoEnsureSeed(kode);
-      window.fifoSortLayers(kode);
-      let need = needInit;
-      let totalCost = 0;
-      const allocs = [];
-      // 1) Utamakan layer milik refNo faktur pembelian yang diretur
-      for (const l of arr) {
-        if (need <= 0) break;
-        if (String(l.refNo || '') !== String(refNo)) continue;
-        const sisa = Math.max(0, Number(l.qtySisa) || 0);
-        if (sisa <= 0) continue;
-        const take = Math.min(sisa, need);
-        l.qtySisa = sisa - take;
-        totalCost += take * (Number(l.harga) || 0);
-        allocs.push({ kode, refNo: l.refNo, seq: l.seq, qty: take, harga: Number(l.harga) || 0, tx_at: l.tx_at });
-        need -= take;
-      }
-      // 2) Jika masih kurang (misal retur lintas faktur), ambil sisa FIFO tertua
-      if (need > 0) {
-        for (const l of arr) {
-          if (need <= 0) break;
-          if (String(l.refNo || '') === String(refNo)) continue;
-          const sisa = Math.max(0, Number(l.qtySisa) || 0);
-          if (sisa <= 0) continue;
-          const take = Math.min(sisa, need);
-          l.qtySisa = sisa - take;
-          totalCost += take * (Number(l.harga) || 0);
-          allocs.push({ kode, refNo: l.refNo, seq: l.seq, qty: take, harga: Number(l.harga) || 0, tx_at: l.tx_at });
-          need -= take;
-        }
-      }
-      window.fifoSyncItemHpp(kode);
-      return { taken: needInit - need, totalCost, allocs };
     };
 
     window.fifoCanRemoveRef = function(refNo) {
@@ -18353,7 +18401,7 @@
         layer.qtySisa = avail - take;
         const cost = take * (Number(layer.harga) || 0);
         totalCost += cost;
-        allocs.push({ kode, refNo: layer.refNo, tgl: layer.tgl, tx_at: layer.tx_at, seq: layer.seq, qty: take, harga: Number(layer.harga) || 0 });
+        allocs.push({ kode, refNo: layer.refNo, tgl: layer.tgl, seq: layer.seq, qty: take, harga: Number(layer.harga) || 0 });
         rem -= take;
       }
       window.fifoSyncItemHpp(kode);
@@ -18375,7 +18423,7 @@
           layer.qtySisa = (Number.isFinite(maxQty) && maxQty > 0) ? Math.min(maxQty, nextSisa) : nextSisa;
         } else {
           arr.push({
-            refNo: a.refNo || 'RESTORE', tgl: a.tgl || '2026-01-01', tx_at: a.tx_at, seq: Number(a.seq) || 0,
+            refNo: a.refNo || 'RESTORE', tgl: a.tgl || '2026-01-01', seq: Number(a.seq) || 0,
             qtyMasuk: Number(a.qty) || 0, qtySisa: Number(a.qty) || 0, harga: Number(a.harga) || 0
           });
         }
@@ -18504,7 +18552,7 @@
         const m = /^(\d+)\/BL\//.exec(String(b.no || ''));
         if (m) maxSeq = Math.max(maxSeq, Number(m[1]) || 0);
       });
-      return `${String(maxSeq + 1).padStart(4, '0')}/BL/${gudang || 'PUSAT'}/${mm}${String(yyyy).slice(2)}`;
+      return `${String(maxSeq + 1).padStart(4, '0')}/BL/${gudang || 'UTM'}/${mm}${String(yyyy).slice(2)}`;
     }
 
     const BL_COA_BY_FIELD = {
@@ -18647,18 +18695,16 @@
         const isNonInv = typeof window.fifoIsNonInv === 'function' ? window.fifoIsNonInv(master) : false;
         // Seed existing opening stock BEFORE changing master.stok
         if (!isNonInv) window.fifoEnsureSeed(it.kode);
+        if (master && !isNonInv) {
+          master.stok = Math.max(0, (Number(master.stok) || 0) + sign * qty);
+        }
         if (sign > 0 && !isNonInv) {
           const potPct = Math.max(0, Math.min(100, Number(it.pot) || 0));
           const baseUnitCost = (Number(it.total) > 0)
             ? (Number(it.total) / qty)
             : ((Number(it.harga) || 0) * (1 - potPct / 100));
           const netUnitCost = baseUnitCost * invDiscountRatio;
-          window.fifoAddLayer(it.kode, bl.no, bl.tgl, qty, netUnitCost, bl.tx_at || window.eraposNowWibIso(bl.tgl));
-        }
-        if (master && !isNonInv) {
-          master.stok = typeof window.fifoTotalSisa === 'function'
-            ? window.fifoTotalSisa(it.kode)
-            : Math.max(0, (Number(master.stok) || 0) + sign * qty);
+          window.fifoAddLayer(it.kode, bl.no, bl.tgl, qty, netUnitCost);
         }
       });
 
@@ -18924,7 +18970,7 @@
       if (ex) { blState.activeTabId = ex.id; renderAll(); return; }
       blState.drafts['bl-new'] = {
         isNew: true, no: 'Auto', noPo: '', tgl: poTodayIso(), jam: poNowTime(),
-        gudang: 'PUSAT', kdSupp: '', namaSupp: '', ket: '',
+        gudang: 'UTM', kdSupp: '', namaSupp: '', ket: '',
         potPersen: 0, potNotaPersen: 0, diskonFaktur: 0, ongkir: 0, dpPo: 0, deposit: 0, dibayar: 0,
         akunMap: {},
         items: [{ kode: '', nama: '', jenis: '', qtyPesan: 0, qty: 0, sat: '', harga: 0, pot: 0 }]
@@ -18946,7 +18992,7 @@
       tabObj.title = 'Tambah Pembelian';
       blState.drafts[newId] = {
         isNew: true, no: 'Auto', noPo: '', tgl: poTodayIso(), jam: poNowTime(),
-        gudang: 'PUSAT', kdSupp: '', namaSupp: '', ket: '',
+        gudang: 'UTM', kdSupp: '', namaSupp: '', ket: '',
         potPersen: 0, potNotaPersen: 0, diskonFaktur: 0, ongkir: 0, dpPo: 0, deposit: 0, dibayar: 0,
         akunMap: {},
         items: [{ kode: '', nama: '', jenis: '', qtyPesan: 0, qty: 0, sat: '', harga: 0, pot: 0 }]
@@ -19014,7 +19060,7 @@
       if (d.isNew) {
         savedObj.jam = poNowTime();
         const [yyyy, mm] = (savedObj.tgl || poTodayIso()).split('-');
-        savedObj.no = blNextNo(savedObj.gudang || 'PUSAT', yyyy, mm);
+        savedObj.no = blNextNo(savedObj.gudang || 'UTM', yyyy, mm);
         delete savedObj.isNew;
         blListData.unshift(savedObj);
         window.blListData = blListData;
@@ -19933,7 +19979,7 @@
       const fallback = {
         '1-1110': 'KAS KECIL', '1-1120': 'KAS BESAR', '1-1200': 'BANK BCA', '1-1201': 'BANK BRI',
         '1-2010': 'PERSEDIAAN BARANG', '1-9100': 'UANG MUKA PEMBELIAN', '1-9200': 'DEPOSIT SUPPLIER',
-        '2-1110': 'HUTANG USAHA', '2-1200': 'DEPOSIT PELANGGAN',
+        '2-1110': 'HUTANG USAHA', '2-1101': 'HUTANG USAHA', '2-1200': 'HUTANG LAIN-LAIN',
         '4-2100': 'PENDAPATAN LAIN-LAIN', '4-2200': 'PENDAPATAN CASHBACK',
         '5-1400': 'POTONGAN PEMBELIAN', '5-1500': 'BIAYA ANGKUT PEMBELIAN'
       };
@@ -19947,16 +19993,7 @@
       }
     }
     function rbPostJournal(entry) {
-      if (typeof baseJurnalData === 'undefined' || !entry) return;
-      const lines = Array.isArray(entry.lines) ? entry.lines : [];
-      const sumDr = lines.reduce((s, l) => s + (Number(l.debet) || 0), 0);
-      const sumCr = lines.reduce((s, l) => s + (Number(l.kredit) || 0), 0);
-      if (lines.length > 0 && Math.abs(sumDr - sumCr) > 1) {
-        const msg = `Jurnal ${entry.noTrx || '-'} tidak seimbang (Debet: ${Math.round(sumDr)}, Kredit: ${Math.round(sumCr)}).`;
-        console.warn('[EraPOS Journal Guard]', msg);
-        if (typeof rbShowAlert === 'function') rbShowAlert(msg, 'Jurnal Tidak Seimbang');
-        return;
-      }
+      if (typeof baseJurnalData === 'undefined') return;
       rbRemoveJournal(entry.noTrx);
       baseJurnalData.unshift(entry);
     }
@@ -20274,9 +20311,7 @@
         invItems.forEach(it => {
           const qty = Number(it.qty) || 0;
           window.fifoEnsureSeed(it.kodeItem);
-          const res = (it.noFaktur && typeof window.fifoConsumeByRef === 'function')
-            ? window.fifoConsumeByRef(it.kodeItem, qty, it.noFaktur)
-            : window.fifoConsume(it.kodeItem, qty);
+          const res = window.fifoConsume(it.kodeItem, qty);
           fifoCostTotal += Math.max(0, Number(res.totalCost) || 0);
           const master = itemsData.find(m => m.kode === it.kodeItem);
           if (master) {
@@ -20361,8 +20396,8 @@
       const firstSup = suppliersData[0]?.kode || '';
       rbState.drafts[id] = {
         tabId: id, isNew: true, noTransaksi: 'Auto',
-        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'PUSAT',
-        dari: 'PUSAT', kdSupp: firstSup, returSaldoAwal: false, modeRetur: 'Mode 1',
+        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'UTM',
+        dari: 'UTM', kdSupp: firstSup, returSaldoAwal: false, modeRetur: 'Mode 1',
         keterangan: '', potonganPersen: 0, biayaLain: 0, deposit: 0, tunai: 0, potHutang: 0,
         accts: { biayaLain: '5-1500', deposit: '1-9200', tunai: '1-1110', potHutang: '2-1110' },
         items: []
@@ -20386,8 +20421,8 @@
       tabObj.title = 'Tambah Retur Pembelian Mode 1';
       rbState.drafts[newId] = {
         tabId: newId, isNew: true, noTransaksi: 'Auto',
-        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'PUSAT',
-        dari: 'PUSAT', kdSupp: firstSup, returSaldoAwal: false, modeRetur: 'Mode 1',
+        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'UTM',
+        dari: 'UTM', kdSupp: firstSup, returSaldoAwal: false, modeRetur: 'Mode 1',
         keterangan: '', potonganPersen: 0, biayaLain: 0, deposit: 0, tunai: 0, potHutang: 0,
         accts: { biayaLain: '5-1500', deposit: '1-9200', tunai: '1-1110', potHutang: '2-1110' },
         items: []
@@ -20492,7 +20527,7 @@
         potonganPersen: Number(d.potonganPersen) || 0, biayaLain: Number(d.biayaLain) || 0,
         deposit: Number(d.deposit) || 0, tunai: Number(d.tunai) || 0, potHutang: Number(d.potHutang) || 0,
         accts: { ...d.accts }, items: d.items.map(i => ({ ...i })),
-        totalAkhir, user: d.user || 'ADMIN', dept: d.dept || 'PUSAT'
+        totalAkhir, user: d.user || 'ADMIN', dept: d.dept || 'UTM'
       };
       if (isNewSave) {
         rbListData.unshift(payload);
@@ -21098,7 +21133,7 @@
           const t = rbCalcTotals(d);
           return `
             <h2 style="margin:0 0 2px;font-size:15px;color:#154421;">${poEsc(companyData.nama || 'EraPos Profesional')}</h2>
-            <div>${poEsc(tpl)} • Toko: ${poEsc(d.dari === 'PUSAT' ? 'PUSAT' : d.dari)}</div>
+            <div>${poEsc(tpl)} • Gudang: ${poEsc(d.dari)}</div>
             <div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px;">
               <div><strong>No. Retur:</strong> ${poEsc(d.noTransaksi)}<br/><strong>Supplier:</strong> ${poEsc(sup?.nama || '-')}</div>
               <div style="text-align:right;"><strong>Tanggal:</strong> ${rbFmtDt(d.tanggal)} WIB<br/><strong>Mode:</strong> ${poEsc(d.modeRetur)}</div>
@@ -21208,7 +21243,7 @@
     function cbNewDraftObj(id) {
       return {
         tabId: id, isNew: true, noTransaksi: 'Auto',
-        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'PUSAT',
+        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'UTM',
         kdSupp: '', fakturTerkait: '', nominal: 0,
         metodeTerima: 'Kas / Bank', modeTerima: 'kas',
         akunTerima: '1-1110', akunCashback: '4-2200', status: 'Diterima',
@@ -21303,14 +21338,14 @@
       const isNewSave = d.isNew;
       const p = rbWibParts();
       const noTrx = isNewSave
-        ? `${String(cbState.nextSeq++).padStart(4, '0')}/CB/${d.dept || 'PUSAT'}/${p.month}${p.year.slice(-2)}`
+        ? `${String(cbState.nextSeq++).padStart(4, '0')}/CB/${d.dept || 'UTM'}/${p.month}${p.year.slice(-2)}`
         : d.noTransaksi;
       const fullTanggal = String(d.tanggal).includes('T') ? d.tanggal : `${d.tanggal}T${rbNowTime()}`;
       const akunTerima = d.akunTerima || '1-1110';
       const modeTerima = cbModeFromAkun(akunTerima);
       const metodeLabel = modeTerima === 'hutang' ? 'Potong Hutang' : (modeTerima === 'deposit' ? 'Deposit Supp.' : 'Kas / Bank');
       const payload = {
-        noTransaksi: noTrx, tanggal: fullTanggal, dept: d.dept || 'PUSAT', user: d.user || 'ADMIN',
+        noTransaksi: noTrx, tanggal: fullTanggal, dept: d.dept || 'UTM', user: d.user || 'ADMIN',
         kdSupp: d.kdSupp, namaSupp: supObj ? supObj.nama : d.kdSupp,
         fakturTerkait: d.fakturTerkait || '',
         periodeProgram: d.periodeProgram || '',
@@ -21784,7 +21819,7 @@
       const id = 'bh-new-' + Date.now();
       bhState.drafts[id] = {
         tabId: id, isNew: true, noTransaksi: 'Auto',
-        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'PUSAT',
+        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'UTM',
         kdSupp: '', kodeAkun: '', caraBayar: 'Tunai', nomor: '',
         akunPotongan: '5-1400', keterangan: '', lunas: true, items: []
       };
@@ -21806,7 +21841,7 @@
       tabObj.title = 'Tambah Pembayaran Hutang';
       bhState.drafts[newId] = {
         tabId: newId, isNew: true, noTransaksi: 'Auto',
-        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'PUSAT',
+        tanggal: rbTodayIso(), jam: rbNowTime(), user: 'ADMIN', dept: 'UTM',
         kdSupp: '', kodeAkun: '', caraBayar: 'Tunai', nomor: '',
         akunPotongan: '5-1400', keterangan: '', lunas: true, items: []
       };
@@ -21871,7 +21906,7 @@
       const isNewSave = d.isNew;
       const p = rbWibParts();
       const noTrx = isNewSave
-        ? `${String(bhState.nextSeq++).padStart(4, '0')}/BH/${d.dept || 'PUSAT'}/${p.month}${p.year.slice(-2)}`
+        ? `${String(bhState.nextSeq++).padStart(4, '0')}/BH/${d.dept || 'UTM'}/${p.month}${p.year.slice(-2)}`
         : d.noTransaksi;
       const fullTanggal = String(d.tanggal).includes('T') ? d.tanggal : `${d.tanggal}T${rbNowTime()}`;
       const payload = {
@@ -21879,7 +21914,7 @@
         kdSupp: d.kdSupp, namaSupp: supObj ? supObj.nama : d.kdSupp,
         kodeAkun: d.kodeAkun, namaAkun: bhFindKasName(d.kodeAkun),
         akunPotongan: d.akunPotongan || '5-1400', keterangan: d.keterangan || '',
-        dept: d.dept || 'PUSAT', user: d.user || 'ADMIN', lunas: !!d.lunas,
+        dept: d.dept || 'UTM', user: d.user || 'ADMIN', lunas: !!d.lunas,
         items: d.items.map(i => ({ ...i })), totalPotongan, totalBayar
       };
       if (isNewSave) {
@@ -22636,16 +22671,7 @@
     }
 
 
-    const slEnsureDemoCust = () => {
-      if (typeof customersData === 'undefined') return;
-      if (!customersData.some(c => c.kode === 'PL000120')) {
-        customersData.push({ kode: 'PL000120', mataUang: 'IDR', nama: 'DAN CELL', grup: 'General', alamat: '', kota: 'Depok', telepon: '0813-1100-2200', limitPiutang: 0, limitHari: 0, jatuhTempo: 10, maxKredit: 0 });
-      }
-      if (!customersData.some(c => c.kode === 'PL0063')) {
-        customersData.push({ kode: 'PL0063', mataUang: 'IDR', nama: 'ZAHIR CELL', grup: 'Gold', alamat: '', kota: 'Bogor', telepon: '0813-7721-9045', limitPiutang: 0, limitHari: 0, jatuhTempo: 14, maxKredit: 0 });
-      }
-    };
-    slEnsureDemoCust();
+    const slEnsureDemoCust = () => { /* dummy seed dihapus */ };
 
     // Shared synced datasets (SO <-> JL <-> BP <-> RJ)
     window.soListData = window.soListData || [];
@@ -22824,7 +22850,7 @@
       activeTabId: 'so-list',
       fltKeyword: '', fltDari: slMonthStart(), fltSampai: slWibToday(),
       fltSort: 'tgl', sortAsc: false, page: 1, pageSize: 15,
-      selectedNo: '1596/PJ/PST/1226', drafts: {}, dirty: {}, selectedRowIdx: {}, nextSeq: 1598
+      selectedNo: '1596/PJ/UTM/1226', drafts: {}, dirty: {}, selectedRowIdx: {}, nextSeq: 1598
     };
     function soNextNo(tgl) {
       let seq = soState.nextSeq;
@@ -22833,7 +22859,7 @@
         seq++;
       }
       soState.nextSeq = seq + 1;
-      return `${seq}/PJ/PST/${mm}${yy}`;
+      return `${seq}/PJ/UTM/${mm}${yy}`;
     }
     function soOpenNewTab() {
       const ex = soState.tabs.find(t => t.id === 'so-new');
@@ -23370,12 +23396,12 @@
       activeTabId: 'jl-list',
       fltKeyword: '', fltDari: slMonthStart(), fltSampai: slWibToday(),
       fltSort: 'tgl', sortAsc: false, page: 1, pageSize: 15,
-      selectedNo: '2041/JL/PST/1226', drafts: {}, dirty: {}, selectedRowIdx: {}, nextSeq: 2042
+      selectedNo: '2041/JL/UTM/1226', drafts: {}, dirty: {}, selectedRowIdx: {}, nextSeq: 2042
     };
     function jlNextNo(tgl) {
       const mm = (tgl || slWibToday()).slice(5, 7), yy = (tgl || slWibToday()).slice(2, 4);
       while (window.jlListData.some(x => x.no.startsWith(`${jlState.nextSeq}/JL/`))) jlState.nextSeq++;
-      return `${jlState.nextSeq++}/JL/PST/${mm}${yy}`;
+      return `${jlState.nextSeq++}/JL/UTM/${mm}${yy}`;
     }
     function jlOpenNewTab() {
       const ex = jlState.tabs.find(t => t.id === 'jl-new');
@@ -23450,21 +23476,25 @@
             it.hppFifo = q > 0 ? Math.round(res.totalCost / q) : (Number(master.hpp) || 0);
             allAllocs.push(...res.allocs);
           }
-          master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) - q);
+          master.stok = Math.max(0, (Number(master.stok) || 0) - q);
         });
         if (jl) jl._fifoAllocs = allAllocs;
       } else {
-        if (jl && Array.isArray(jl._fifoAllocs) && jl._fifoAllocs.length > 0 && typeof window.fifoRestoreAllocations === 'function') {
-          window.fifoRestoreAllocations(jl._fifoAllocs);
-          jl._fifoAllocs = [];
-        }
         (jl?.items || []).forEach(it => {
           const master = slFindItem(it.kode);
           const q = Number(it.qty) || 0;
           if (!master || slIsService(master) || q <= 0) return;
-          master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) + q);
+          master.stok = Math.max(0, (Number(master.stok) || 0) + q);
         });
+        if (jl && Array.isArray(jl._fifoAllocs) && jl._fifoAllocs.length > 0 && typeof window.fifoRestoreAllocations === 'function') {
+          window.fifoRestoreAllocations(jl._fifoAllocs);
+          jl._fifoAllocs = [];
+        }
       }
+    }
+    function jlFindActiveRetur(noJl) {
+      if (!noJl || !Array.isArray(window.rjListData)) return null;
+      return window.rjListData.find(r => (r.items || []).some(it => it.noTrx === noJl)) || null;
     }
     function jlPaidByBp(noJl) {
       let paid = 0;
@@ -23502,7 +23532,7 @@
         const master = slFindItem(k);
         if (master && !slIsService(master)) {
           const oldQty = old ? (old.items || []).filter(x => String(x.kode).toUpperCase() === k).reduce((a, x) => a + (Number(x.qty) || 0), 0) : 0;
-          const avail = (typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : (Number(master.stok) || 0)) + oldQty;
+          const avail = (Number(master.stok) || 0) + oldQty;
           if (qtyNeed > avail) {
             rbShowAlert(`Stok ${k} tidak mencukupi (tersedia: ${rbFmtNum(avail)}, diminta: ${rbFmtNum(qtyNeed)}).`);
             return false;
@@ -23569,19 +23599,10 @@
       const jLines = [];
       if (c.tunaiDp > 0) jLines.push({ kode: '1-1110', nama: 'KAS KECIL', debet: c.tunaiDp, kredit: 0 });
       if (c.dpSo > 0) jLines.push({ kode: '2-3100', nama: 'UANG MUKA PENJUALAN', debet: c.dpSo, kredit: 0 });
-      if (c.deposit > 0) jLines.push({ kode: '2-1200', nama: 'DEPOSIT PELANGGAN', debet: c.deposit, kredit: 0 });
+      if (c.deposit > 0) jLines.push({ kode: '2-3101', nama: 'DEPOSIT PELANGGAN', debet: c.deposit, kredit: 0 });
       if (c.kredit > 0) jLines.push({ kode: '1-1210', nama: 'PIUTANG USAHA', debet: c.kredit, kredit: 0 });
       const sumDr = jLines.reduce((a, x) => a + x.debet, 0);
       jLines.push({ kode: '4-1100', nama: 'PENJUALAN', debet: 0, kredit: sumDr });
-      const totalHppFifo = Math.round((saved.items || []).reduce((s, it) => {
-        const m = slFindItem(it.kode);
-        if (!m || slIsService(m)) return s;
-        return s + (Math.max(0, Number(it.qty) || 0) * Math.max(0, Number(it.hppFifo) || 0));
-      }, 0));
-      if (totalHppFifo > 0) {
-        jLines.push({ kode: '5-1100', nama: 'HARGA POKOK PENJUALAN', debet: totalHppFifo, kredit: 0 });
-        jLines.push({ kode: '1-2010', nama: 'PERSEDIAAN BARANG', debet: 0, kredit: totalHppFifo });
-      }
       slPostJournal(saved.no, saved.tgl, 'Penjualan', `Penjualan ${saved.namaPel}${c.kredit > 0 ? ' (Piutang)' : ' (Lunas)'}`, jLines);
 
       const statusMsg = saved.sisaPiutang > 0 ? `Otomatis masuk Piutang Pelanggan: Rp ${rbFmtNum(saved.sisaPiutang)}` : 'LUNAS';
@@ -23861,12 +23882,12 @@
           const tgt = window.jlListData.find(x => x.no === jlState.selectedNo);
           if (!tgt) return rbShowAlert('Pilih faktur terlebih dahulu.');
           if (jlPaidByBp(tgt.no) > 0) return rbShowAlert(`Faktur ${tgt.no} sudah memiliki pembayaran piutang, tidak dapat dihapus.`);
-          const _linkedRj = (Array.isArray(window.rjListData) ? window.rjListData : []).filter(r => r && r.noFaktur === tgt.no);
-          if (_linkedRj.length > 0) {
-            return rbShowAlert(`Faktur <b>${tgt.no}</b> tidak dapat dihapus karena sudah memiliki Retur Penjualan aktif (<b>${_linkedRj.map(r => r.no).join(', ')}</b>). Hapus retur tersebut terlebih dahulu.`);
-          }
           rbShowConfirm(`Hapus faktur penjualan ${tgt.no}?`, [{ label: 'Yes', primary: true }, { label: 'No' }], (idx) => {
             if (idx === 0) {
+              const activeRj = jlFindActiveRetur(tgt.no);
+              if (activeRj) {
+                return rbShowAlert(`Faktur <strong>${tgt.no}</strong> tidak dapat dihapus karena masih memiliki Retur Penjualan aktif (<strong>${activeRj.no}</strong>). Hapus retur tersebut terlebih dahulu.`);
+              }
               jlApplyStock(tgt, 1); slApplyToSo(tgt, -1); slReverseJournal(tgt.no);
               window.jlListData = window.jlListData.filter(x => x.no !== tgt.no);
               jlState.selectedNo = window.jlListData[0]?.no || '';
@@ -24138,6 +24159,10 @@
         if (jlPaidByBp(tgt.no) > 0) return rbShowAlert(`Faktur ${tgt.no} sudah memiliki pembayaran piutang, tidak dapat dihapus.`);
         rbShowConfirm(`Hapus faktur penjualan ${tgt.no}?`, [{ label: 'Yes', primary: true }, { label: 'No' }], (idx) => {
           if (idx === 0) {
+            const activeRj = jlFindActiveRetur(tgt.no);
+            if (activeRj) {
+              return rbShowAlert(`Faktur <strong>${tgt.no}</strong> tidak dapat dihapus karena masih memiliki Retur Penjualan aktif (<strong>${activeRj.no}</strong>). Hapus retur tersebut terlebih dahulu.`);
+            }
             jlApplyStock(tgt, 1); slApplyToSo(tgt, -1); slReverseJournal(tgt.no);
             window.jlListData = window.jlListData.filter(x => x.no !== tgt.no);
             jlState.selectedNo = window.jlListData[0]?.no || '';
@@ -24350,7 +24375,7 @@
       if (d.isNew || saved.no === 'Auto') {
         saved.jam = slWibTime();
         const mm = (saved.tgl || slWibToday()).slice(5, 7), yy = (saved.tgl || slWibToday()).slice(2, 4);
-        saved.no = `${String(bpState.nextSeq++).padStart(4,'0')}/BP/PST/${mm}${yy}`;
+        saved.no = `${String(bpState.nextSeq++).padStart(4,'0')}/BP/UTM/${mm}${yy}`;
         window.bpListData.unshift(saved);
         bpState.selectedNo = saved.no;
         const newId = 'bp-' + saved.no;
@@ -24751,33 +24776,40 @@
       rjState.activeTabId = id; activeBtnId = 'Retur Penjualan'; openedMdiModules.rj = true;
       renderAll();
     }
-    function rjApplyStock(rj, sign) {
-      let totalHpp = 0;
-      if (sign < 0) {
-        if (rj && rj.no && typeof window.fifoRemoveRef === 'function') window.fifoRemoveRef(rj.no);
-        (rj?.items || []).forEach(it => {
+    function rjApplyStockFifo(rj, sign) {
+      // sign = +1 apply retur (tambah layer FIFO baru & naikkan stok), -1 revert/hapus retur (hapus layer retur & turunkan stok)
+      let hppReturTotal = 0;
+      if (sign > 0) {
+        (rj.items || []).forEach(it => {
           const master = slFindItem(it.kode);
           const q = Number(it.qty) || 0;
           if (!master || slIsService(master) || q <= 0) return;
-          master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) - q);
-        });
-      } else {
-        if (rj && !rj.tx_at && typeof window.eraposNowWibIso === 'function') rj.tx_at = window.eraposNowWibIso(rj.tgl);
-        (rj?.items || []).forEach(it => {
-          const master = slFindItem(it.kode);
-          const q = Number(it.qty) || 0;
-          if (!master || slIsService(master) || q <= 0) return;
-          const unitCost = Math.max(0, Number(it.hppFifo) || Number(master.hpp) || 0);
-          totalHpp += q * unitCost;
+          const srcJl = (window.jlListData || []).find(j => j.no === it.noTrx);
+          const srcItem = srcJl ? (srcJl.items || []).find(x => x.kode === it.kode) : null;
+          const hppUnit = Math.max(0, Number(srcItem?.hppFifo ?? it.hppFifo ?? master.hpp) || 0);
           if (typeof window.fifoAddLayer === 'function') {
-            window.fifoAddLayer(master.kode, rj.no, rj.tgl, q, unitCost, rj.tx_at);
-            master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) + q);
-          } else {
-            master.stok = Math.max(0, (Number(master.stok) || 0) + q);
+            window.fifoAddLayer(master.kode, rj.no, rj.tgl || slWibToday(), q, hppUnit);
           }
+          master.stok = Math.max(0, (Number(master.stok) || 0) + q);
+          it.hppFifo = hppUnit;
+          hppReturTotal += q * hppUnit;
         });
+        rj._hppReturTotal = Math.round(hppReturTotal);
+      } else {
+        if (typeof window.fifoCanRemoveRef === 'function') {
+          const chk = window.fifoCanRemoveRef(rj.no);
+          if (!chk.ok) throw new Error(`Retur ${rj.no} tidak bisa dibatalkan: layer FIFO ${chk.kode} sudah terpakai.`);
+        }
+        if (typeof window.fifoRemoveRef === 'function') window.fifoRemoveRef(rj.no);
+        (rj.items || []).forEach(it => {
+          const master = slFindItem(it.kode);
+          const q = Number(it.qty) || 0;
+          if (!master || slIsService(master) || q <= 0) return;
+          master.stok = Math.max(0, (Number(master.stok) || 0) - q);
+        });
+        rj._hppReturTotal = 0;
       }
-      return Math.round(totalHpp);
+      return rj._hppReturTotal;
     }
     function rjSaveDraft(tabId) {
       const d = rjState.drafts[tabId];
@@ -24787,21 +24819,17 @@
       const valid = nonEmpty.filter(it => Number(it.qty) > 0);
       if (!valid.length) { rbShowAlert('Data item retur minimal 1 baris dengan Jumlah > 0.'); return false; }
       const old = d.isNew ? null : window.rjListData.find(x => x.no === d.no);
-      if (old && typeof window.fifoCanRemoveRef === 'function') {
-        const chkRj = window.fifoCanRemoveRef(old.no);
-        if (!chkRj.ok) {
-          rbShowAlert(`Retur ${old.no} tidak dapat diubah karena layer FIFO barang ${chkRj.kode} sudah terpakai.`);
-          return false;
-        }
+      if (old) {
+        try { rjApplyStockFifo(old, -1); }
+        catch (err) { rbShowAlert(err.message || String(err)); return false; }
       }
-      if (old) rjApplyStock(old, -1); // revert old returned FIFO layer
       const saved = JSON.parse(JSON.stringify(d));
       saved.items = nonEmpty;
       const c = slCalcRj(saved); saved.total = c.totalAkhir; delete saved.isNew;
       if (d.isNew || saved.no === 'Auto') {
         saved.jam = slWibTime();
         const mm = (saved.tgl || slWibToday()).slice(5, 7), yy = (saved.tgl || slWibToday()).slice(2, 4);
-        saved.no = `${String(rjState.nextSeq++).padStart(4,'0')}/RJ/PST/${mm}${yy}`;
+        saved.no = `${String(rjState.nextSeq++).padStart(4,'0')}/RJ/UTM/${mm}${yy}`;
         window.rjListData.unshift(saved);
         rjState.selectedNo = saved.no;
         const newId = 'rj-' + saved.no;
@@ -24816,16 +24844,18 @@
         rjState.selectedNo = saved.no; rjState.dirty[tabId] = false;
         rjState.drafts[tabId] = Object.assign(JSON.parse(JSON.stringify(saved)), { isNew: false });
       }
-      const rjHppTotal = rjApplyStock(saved, 1); // add returned qty back as FIFO layer
-      const rjLines = [
+      const hppRetur = rjApplyStockFifo(saved, 1); // kembalikan qty retur ke layer FIFO & stok master
+      const jLines = [
         { kode: '4-1300', nama: 'RETUR PENJUALAN', debet: saved.total, kredit: 0 },
         { kode: '1-1210', nama: 'PIUTANG USAHA', debet: 0, kredit: saved.total }
       ];
-      if (rjHppTotal > 0) {
-        rjLines.push({ kode: '1-2010', nama: 'PERSEDIAAN BARANG', debet: rjHppTotal, kredit: 0 });
-        rjLines.push({ kode: '5-1100', nama: 'HARGA POKOK PENJUALAN', debet: 0, kredit: rjHppTotal });
+      if (hppRetur > 0) {
+        jLines.push(
+          { kode: '1-2010', nama: 'PERSEDIAAN BARANG', debet: hppRetur, kredit: 0 },
+          { kode: '5-1100', nama: 'HPP PENJUALAN', debet: 0, kredit: hppRetur }
+        );
       }
-      slPostJournal(saved.no, saved.tgl, 'Retur Penjualan', `Retur penjualan ${saved.namaPel}`, rjLines);
+      slPostJournal(saved.no, saved.tgl, 'Retur Penjualan', `Retur penjualan ${saved.namaPel}`, jLines);
       rbShowAlert(`Retur Penjualan ${saved.no} berhasil disimpan.`, 'info');
       renderAll();
       return true;
@@ -24910,11 +24940,7 @@
           rbShowConfirm(`Hapus retur penjualan ${tgt.no}?`, [{ label: 'Yes', primary: true }, { label: 'No' }], (idx) => {
             if (idx === 0) {
               try {
-                if (typeof window.fifoCanRemoveRef === 'function') {
-                  const chkRjDel = window.fifoCanRemoveRef(tgt.no);
-                  if (!chkRjDel.ok) return rbShowAlert(`Retur ${tgt.no} tidak dapat dihapus karena layer FIFO barang ${chkRjDel.kode} sudah terpakai.`);
-                }
-                rjApplyStock(tgt, -1);
+                rjApplyStockFifo(tgt, -1);
                 slReverseJournal(tgt.no);
                 window.rjListData = window.rjListData.filter(x => x.no !== tgt.no);
                 rjState.selectedNo = window.rjListData[0]?.no || '';
@@ -25216,7 +25242,7 @@
         const namaToko = (companyData && companyData.nama) ? companyData.nama : 'EraPos Profesional';
         return `
           <h2 style="margin:0 0 2px;font-size:15px;color:#154421;">${poEsc(namaToko)}</h2>
-          <div>${poEsc(tpl)} &bull; Toko: PUSAT</div>
+          <div>${poEsc(tpl)} &bull; Lokasi: UTM</div>
           <div style="display:flex;justify-content:space-between;margin:10px 0;font-size:11px;">
             <div><strong>No. Retur:</strong> ${poEsc(d.no)}<br/><strong>Pelanggan:</strong> ${poEsc(d.namaPel || d.kdPel || '-')}</div>
             <div style="text-align:right;"><strong>Tanggal:</strong> ${poEsc(poFmtDateTimeID(d.tgl, d.jam))} WIB</div>
@@ -25957,27 +25983,7 @@
     window.rktListData = window.rktListData || [];
     window.rktMutasiData = window.rktMutasiData || [];
 
-    const RKT_SEED_ITEMS = [
-      { kode: 'VZX', nama: 'V. Zero XL', kategori: 'Bahan Baku', jenis: 'Voucher', stok: 150, stokAwal: 150, satuan: 'PCS', hpp: 1200, jual: 0, asal: '-' },
-      { kode: 'VZT', nama: 'V. Zero Tri', kategori: 'Bahan Baku', jenis: 'Voucher', stok: 185, stokAwal: 185, satuan: 'PCS', hpp: 1100, jual: 0, asal: '-' },
-      { kode: 'VZI', nama: 'V. Zero Isat', kategori: 'Bahan Baku', jenis: 'Voucher', stok: 120, stokAwal: 120, satuan: 'PCS', hpp: 1150, jual: 0, asal: '-' },
-      { kode: 'VZA', nama: 'V. Zero Axis', kategori: 'Bahan Baku', jenis: 'Voucher', stok: 95, stokAwal: 95, satuan: 'PCS', hpp: 1200, jual: 0, asal: '-' },
-      { kode: 'VZS', nama: 'V. Zero Smart', kategori: 'Bahan Baku', jenis: 'Voucher', stok: 78, stokAwal: 78, satuan: 'PCS', hpp: 1000, jual: 0, asal: '-' },
-      { kode: 'SPZT', nama: 'SP Zero Tsel', kategori: 'Bahan Baku', jenis: 'Perdana', stok: 52, stokAwal: 52, satuan: 'PCS', hpp: 3500, jual: 0, asal: '-' },
-      { kode: 'SPZX', nama: 'SP Zero XL', kategori: 'Bahan Baku', jenis: 'Perdana', stok: 40, stokAwal: 40, satuan: 'PCS', hpp: 3200, jual: 0, asal: '-' },
-      { kode: 'SPZI', nama: 'SP Zero Isat', kategori: 'Bahan Baku', jenis: 'Perdana', stok: 30, stokAwal: 30, satuan: 'PCS', hpp: 3300, jual: 0, asal: '-' },
-
-      { kode: 'VXL15', nama: 'V. XL 15 GB 28 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 14, satuan: 'PCS', hpp: 43950, jual: 46000, asal: 'VZX', defaultInject: 42750 },
-      { kode: 'VXL7', nama: 'V. XL Mini 7 GB 3 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 25, satuan: 'PCS', hpp: 13050, jual: 15000, asal: 'VZX', defaultInject: 11850 },
-      { kode: 'VTRI10', nama: 'V. Tri Happy 10 GB 1 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 30, satuan: 'PCS', hpp: 9050, jual: 11000, asal: 'VZT', defaultInject: 7950 },
-      { kode: 'VISAT10', nama: 'V. Isat 10 GB 1 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 22, satuan: 'PCS', hpp: 9150, jual: 11000, asal: 'VZI', defaultInject: 8000 },
-      { kode: 'VISAT15', nama: 'V. Isat 15 GB 2 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 16, satuan: 'PCS', hpp: 13350, jual: 15500, asal: 'VZI', defaultInject: 12200 },
-      { kode: 'VAX7', nama: 'V. Axis 7 GB 3 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 20, satuan: 'PCS', hpp: 13000, jual: 15000, asal: 'VZA', defaultInject: 11800 },
-      { kode: 'VSM10', nama: 'V. Smart 10 GB 7 Hr', kategori: 'Barang Jadi', jenis: 'Voucher', stok: 12, satuan: 'PCS', hpp: 19500, jual: 22000, asal: 'VZS', defaultInject: 18500 },
-      { kode: 'SPTS5', nama: 'SP Tsel 5 GB 28 Hr', kategori: 'Barang Jadi', jenis: 'Perdana', stok: 10, satuan: 'PCS', hpp: 28500, jual: 32000, asal: 'SPZT', defaultInject: 25000 },
-      { kode: 'SPXL10', nama: 'SP XL 10 GB 28 Hr', kategori: 'Barang Jadi', jenis: 'Perdana', stok: 8, satuan: 'PCS', hpp: 34200, jual: 38000, asal: 'SPZX', defaultInject: 31000 },
-      { kode: 'SPI12', nama: 'SP Isat 12 GB 28 Hr', kategori: 'Barang Jadi', jenis: 'Perdana', stok: 7, satuan: 'PCS', hpp: 32800, jual: 36000, asal: 'SPZI', defaultInject: 29500 }
-    ];
+    const RKT_SEED_ITEMS = [];
 
     function rktSeedMasterIfNeeded() {
       if (typeof itemsData === 'undefined') return;
@@ -26059,7 +26065,7 @@
     }
     function rktAvailBahanBaku(bbKode, editTrxNo) {
       const bb = rktFindItem(bbKode);
-      let avail = (bb && typeof window.fifoTotalSisa === 'function') ? window.fifoTotalSisa(bbKode) : (bb ? (Number(bb.stok) || 0) : 0);
+      let avail = bb ? (Number(bb.stok) || 0) : 0;
       if (editTrxNo) {
         const old = (window.rktListData || []).find(t => t.no === editTrxNo);
         if (old) {
@@ -26108,28 +26114,30 @@
       renderAll();
     }
 
+    function rktGetBomList(fg) {
+      if (fg && Array.isArray(fg.bom) && fg.bom.length) {
+        return fg.bom
+          .map(b => ({ kode: String(b.kode || '').trim(), ratio: Number(b.qty) || 0 }))
+          .filter(b => b.kode && b.ratio > 0);
+      }
+      return (fg && fg.rktAsal) ? [{ kode: fg.rktAsal, ratio: 1 }] : [];
+    }
+
     function rktApplyInventoryFifoAndJournal(trx, sign) {
       // sign = +1 apply, -1 revert
       if (sign > 0) {
         const allBbAllocs = [];
         let totalBbCost = 0;
         let totalInjectNet = 0;
-        const _rktGetBomComps = (fg, qtyHasil) => {
-          if (!fg || qtyHasil <= 0) return [];
-          if (Array.isArray(fg.bom) && fg.bom.length > 0) {
-            return fg.bom.filter(b => b && b.kode && Number(b.qty) > 0).map(b => ({ kode: b.kode, qtyNeed: Number(b.qty) * qtyHasil }));
-          }
-          return fg.rktAsal ? [{ kode: fg.rktAsal, qtyNeed: qtyHasil }] : [];
-        };
         if (typeof window.fifoValidateBatch === 'function') {
           const _rktReqs = [];
           (trx.items || []).forEach(it => {
             const fg = rktFindItem(it.kode);
             const qty = rktParseNum(it.qty);
             if (!fg || qty <= 0) return;
-            _rktGetBomComps(fg, qty).forEach(c => {
-              const bb = rktFindItem(c.kode);
-              if (bb) _rktReqs.push({ kode: bb.kode, qty: c.qtyNeed });
+            rktGetBomList(fg).forEach(b => {
+              const bb = rktFindItem(b.kode);
+              if (bb) _rktReqs.push({ kode: bb.kode, qty: qty * b.ratio });
             });
           });
           const _rktCheck = window.fifoValidateBatch(_rktReqs);
@@ -26144,32 +26152,30 @@
           if (!fg) return;
           const qty = rktParseNum(it.qty);
           if (qty <= 0) return;
-          const comps = _rktGetBomComps(fg, qty);
           let bbCostItem = 0;
-          comps.forEach(c => {
-            const bb = rktFindItem(c.kode);
+          rktGetBomList(fg).forEach(b => {
+            const bb = rktFindItem(b.kode);
             if (!bb) return;
+            const needQty = qty * b.ratio;
             if (typeof window.fifoEnsureSeed === 'function') window.fifoEnsureSeed(bb.kode);
             if (typeof window.fifoConsume === 'function') {
-              const res = window.fifoConsume(bb.kode, c.qtyNeed);
+              const res = window.fifoConsume(bb.kode, needQty);
               bbCostItem += res.totalCost;
               allBbAllocs.push(...res.allocs);
             } else {
-              bbCostItem += c.qtyNeed * (Number(bb.hpp) || 0);
+              bbCostItem += needQty * (Number(bb.hpp) || 0);
             }
-            bb.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(bb.kode) : Math.max(0, (Number(bb.stok) || 0) - c.qtyNeed);
+            bb.stok = Math.max(0, (Number(bb.stok) || 0) - needQty);
           });
           const injNetTotal = rktCalcRowSub(it);
           const unitCostFg = Math.round((bbCostItem + injNetTotal) / qty);
           totalBbCost += bbCostItem;
           totalInjectNet += injNetTotal;
-          if (!trx.tx_at && typeof window.eraposNowWibIso === 'function') trx.tx_at = window.eraposNowWibIso(trx.tgl);
           if (typeof window.fifoEnsureSeed === 'function') window.fifoEnsureSeed(fg.kode);
+          fg.stok = Math.max(0, (Number(fg.stok) || 0) + qty);
           if (typeof window.fifoAddLayer === 'function') {
-            window.fifoAddLayer(fg.kode, trx.no, trx.tgl, qty, unitCostFg, trx.tx_at);
-            fg.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(fg.kode) : Math.max(0, (Number(fg.stok) || 0) + qty);
+            window.fifoAddLayer(fg.kode, trx.no, trx.tgl, qty, unitCostFg);
           } else {
-            fg.stok = Math.max(0, (Number(fg.stok) || 0) + qty);
             fg.hpp = unitCostFg;
           }
         });
@@ -26197,32 +26203,20 @@
       } else {
         // Revert: hapus layer FG, kembalikan stok FG & BB beserta alokasi FIFO asli
         if (typeof window.fifoRemoveRef === 'function') window.fifoRemoveRef(trx.no);
-        const restoredBbKodes = new Set();
-        if (Array.isArray(trx._bbAllocs) && trx._bbAllocs.length > 0) {
-          trx._bbAllocs.forEach(a => { if (a && a.kode) restoredBbKodes.add(a.kode); });
-          if (typeof window.fifoRestoreAllocations === 'function') {
-            window.fifoRestoreAllocations(trx._bbAllocs);
-          }
-          trx._bbAllocs = [];
-        }
         (trx.items || []).forEach(it => {
           const fg = rktFindItem(it.kode);
           const qty = rktParseNum(it.qty);
           if (!fg || qty <= 0) return;
-          fg.stok = typeof window.fifoTotalSisa === 'function'
-            ? window.fifoTotalSisa(fg.kode)
-            : Math.max(0, (Number(fg.stok) || 0) - qty);
-          if (restoredBbKodes.size === 0) {
-            const bb = rktFindItem(fg.rktAsal);
-            if (bb) bb.stok = typeof window.fifoTotalSisa === 'function'
-              ? window.fifoTotalSisa(bb.kode)
-              : Math.max(0, (Number(bb.stok) || 0) + qty);
-          }
+          fg.stok = Math.max(0, (Number(fg.stok) || 0) - qty);
+          rktGetBomList(fg).forEach(b => {
+            const bb = rktFindItem(b.kode);
+            if (bb) bb.stok = Math.max(0, (Number(bb.stok) || 0) + (qty * b.ratio));
+          });
         });
-        restoredBbKodes.forEach(bk => {
-          const bb = rktFindItem(bk);
-          if (bb) bb.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(bk) : (Number(bb.stok) || 0);
-        });
+        if (Array.isArray(trx._bbAllocs) && trx._bbAllocs.length > 0 && typeof window.fifoRestoreAllocations === 'function') {
+          window.fifoRestoreAllocations(trx._bbAllocs);
+          trx._bbAllocs = [];
+        }
         const totalInjectNet = Number(trx._totalInjectNet) || 0;
         const creditAcc = trx.modeBayar === 'Hutang / Kredit' ? '2-1110' : (trx.akunKode || '1-1110');
         if (typeof rbAdjustCoa === 'function' && totalInjectNet > 0) {
@@ -27150,9 +27144,8 @@
           } else {
             hppPart += q * (Number(master.hpp) || 0);
           }
-          master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) - q);
+          master.stok = Math.max(0, (Number(master.stok) || 0) - q);
         });
-        if (!rec.tx_at && typeof window.eraposNowWibIso === 'function') rec.tx_at = window.eraposNowWibIso(rec.tgl);
         rec._spAllocs = allocs;
         rec._hppPart = hppPart;
 
@@ -27199,16 +27192,16 @@
           }
         }
       } else {
-        const hppPart = Number(rec._hppPart) || 0;
-        if (Array.isArray(rec._spAllocs) && rec._spAllocs.length > 0 && typeof window.fifoRestoreAllocations === 'function') {
-          window.fifoRestoreAllocations(rec._spAllocs);
-        }
         (rec.items || []).forEach(it => {
           const master = srvFindItem(it.kode);
           const q = srvParseNum(it.qty);
           if (!master || q <= 0 || srvIsNonStock(master)) return;
-          master.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(master.kode) : Math.max(0, (Number(master.stok) || 0) + q);
+          master.stok = Math.max(0, (Number(master.stok) || 0) + q);
         });
+        const hppPart = Number(rec._hppPart) || 0;
+        if (Array.isArray(rec._spAllocs) && rec._spAllocs.length > 0 && typeof window.fifoRestoreAllocations === 'function') {
+          window.fifoRestoreAllocations(rec._spAllocs);
+        }
         rec._spAllocs = [];
         rec._hppPart = 0;
         const isIntakeOnly = rec.tipe === 'Terima Service' && (!rec.items || rec.items.length === 0);
@@ -29040,12 +29033,9 @@ Terima kasih — ${shopName}`);
             const q = prsParseNum(it.qty);
             const h = (rec.isBonus || it.isBonus) ? 0 : (it.harga !== '' && it.harga !== null && it.harga !== undefined ? Math.max(0, prsParseNum(it.harga)) : (Number(m.hpp) || 0));
             if (typeof window.fifoEnsureSeed === 'function') window.fifoEnsureSeed(m.kode);
-            if (!rec.tx_at && typeof window.eraposNowWibIso === 'function') rec.tx_at = window.eraposNowWibIso(rec.tanggal);
+            m.stok = (Number(m.stok) || 0) + q;
             if (typeof window.fifoAddLayer === 'function') {
-              window.fifoAddLayer(m.kode, rec.no, rec.tanggal, q, h, rec.tx_at);
-              m.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(m.kode) : (Number(m.stok) || 0) + q;
-            } else {
-              m.stok = (Number(m.stok) || 0) + q;
+              window.fifoAddLayer(m.kode, rec.no, rec.tanggal, q, h);
             }
           });
           if (totNom > 0) {
@@ -29066,7 +29056,7 @@ Terima kasih — ${shopName}`);
           (rec.items || []).forEach(it => {
             const m = prsFindItem(it.kode);
             if (!m) return;
-            m.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(m.kode) : Math.max(0, (Number(m.stok) || 0) - prsParseNum(it.qty));
+            m.stok = Math.max(0, (Number(m.stok) || 0) - prsParseNum(it.qty));
           });
           if (totNom > 0 && typeof rbAdjustCoa === 'function') { rbAdjustCoa('1-2010', -totNom); rbAdjustCoa(rec.akunKode, -totNom); }
           if (typeof rbRemoveJournal === 'function') rbRemoveJournal(rec.no);
@@ -29100,9 +29090,8 @@ Terima kasih — ${shopName}`);
             } else {
               hppCost += q * (prsParseNum(it.harga) || Number(m.hpp) || 0);
             }
-            m.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(m.kode) : Math.max(0, (Number(m.stok) || 0) - q);
+            m.stok = Math.max(0, (Number(m.stok) || 0) - q);
           });
-          if (!rec.tx_at && typeof window.eraposNowWibIso === 'function') rec.tx_at = window.eraposNowWibIso(rec.tanggal);
           rec._fifoAllocs = allocs;
           rec._hppCost = hppCost;
           const postNom = hppCost > 0 ? hppCost : totNom;
@@ -29129,7 +29118,7 @@ Terima kasih — ${shopName}`);
           (rec.items || []).forEach(it => {
             const m = prsFindItem(it.kode);
             if (!m) return;
-            m.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(m.kode) : (Number(m.stok) || 0) + prsParseNum(it.qty);
+            m.stok = (Number(m.stok) || 0) + prsParseNum(it.qty);
           });
           const postNom = prevHppCost > 0 ? prevHppCost : totNom;
           if (postNom > 0 && typeof rbAdjustCoa === 'function') { rbAdjustCoa(rec.akunKode, -postNom); rbAdjustCoa('1-2010', postNom); }
@@ -29885,8 +29874,7 @@ Terima kasih — ${shopName}`);
             }
           }
           if (newStok > 0 && typeof window.fifoAddLayer === 'function') {
-            window.fifoAddLayer(m.kode, `SA-${m.kode}`, tgl, newStok, h, typeof window.eraposNowWibIso === 'function' ? window.eraposNowWibIso(tgl) : undefined);
-            if (typeof window.fifoTotalSisa === 'function') m.stok = window.fifoTotalSisa(m.kode);
+            window.fifoAddLayer(m.kode, `SA-${m.kode}`, tgl, newStok, h);
           }
         });
         const modalNama = (typeof rbFindCoaName === 'function' ? rbFindCoaName('3-1100') : '') || 'MODAL PEMILIK';
@@ -30012,10 +30000,9 @@ Terima kasih — ${shopName}`);
           rec._val = valDiff;
         } else if (diff > 0 && typeof window.fifoAddLayer === 'function') {
           if (typeof window.fifoEnsureSeed === 'function') window.fifoEnsureSeed(cur.kode);
-          if (!rec.tx_at && typeof window.eraposNowWibIso === 'function') rec.tx_at = window.eraposNowWibIso(rec.tanggal);
-          window.fifoAddLayer(cur.kode, idOp, rec.tanggal, diff, Number(cur.hpp) || 0, rec.tx_at);
+          window.fifoAddLayer(cur.kode, idOp, rec.tanggal, diff, Number(cur.hpp) || 0);
         }
-        cur.stok = typeof window.fifoTotalSisa === 'function' ? window.fifoTotalSisa(cur.kode) : fisik;
+        cur.stok = fisik;
         window.prsData.opname.unshift(rec);
         if (diff !== 0 && valDiff > 0) {
           if (typeof rbAdjustCoa === 'function') {
@@ -30355,7 +30342,7 @@ Terima kasih — ${shopName}`);
           { name: 'ADMINISTRATOR', desc: 'Akses penuh seluruh modul EraPos', isSystem: true },
           { name: 'KASIR', desc: 'Operasional penjualan, kas harian & service ringan', isSystem: false },
           { name: 'TEKNISI', desc: 'Terima service, update status & nota service', isSystem: false },
-          { name: 'PERSEDIAAN', desc: 'Persediaan, item masuk/keluar & stok opname', isSystem: false }
+          { name: 'GUDANG', desc: 'Persediaan, item masuk/keluar & stok opname', isSystem: false }
         ],
         roleMatrix: {},
         selectedRole: 'ADMINISTRATOR',
@@ -31384,10 +31371,10 @@ Terima kasih — ${shopName}`);
         if (prev) prev.remove();
 
         const serverHost = (typeof pgtState !== 'undefined' && pgtState.dbServer) ? pgtState.dbServer : '127.0.0.1';
-        const currentDb = (typeof pgtState !== 'undefined' && pgtState.dbName) ? pgtState.dbName : 'ERAPOS';
+        const currentDb = (typeof pgtState !== 'undefined' && pgtState.dbName) ? pgtState.dbName : 'erapos_live';
         const defaultBackupPath = (pgtState.autoBackup && pgtState.autoBackup.folder ? pgtState.autoBackup.folder.replace(/\\+$/, '') : 'D:\\FILE DATA COUNTER\\BACKUP') + '\\' + pgtFormatBackupDateName();
 
-        const dbOptions = Array.from(new Set([currentDb, 'erapos_live', 'erapos_arsip']));
+        const dbOptions = Array.from(new Set([currentDb, 'erapos_live']));
 
         const dbIconSvg = `
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -31548,18 +31535,7 @@ Terima kasih — ${shopName}`);
           } else {
             const currentVal = inpPath.value.trim() || defaultBackupPath;
             const suggestedName = currentVal.split(/[\\/]/).pop() || pgtFormatBackupDateName();
-            if (window.eraposBackend && typeof window.eraposBackend.exportBackupDialog === 'function') {
-              statusEl.textContent = 'Membuka dialog simpan backup Windows...';
-              const targetDb = (typeof currentDb === 'string' && currentDb.trim() && currentDb.trim().toUpperCase() !== 'ERAPOS') ? currentDb.trim().toLowerCase() : 'live';
-              window.eraposBackend.exportBackupDialog(targetDb).then((res) => {
-                if (res && res.ok && res.filePath) {
-                  inpPath.value = res.filePath;
-                  statusEl.textContent = 'Backup berhasil disimpan ke ' + res.filePath;
-                }
-              }).catch((err) => { statusEl.textContent = 'Gagal backup: ' + (err.message || err); });
-              return;
-            }
-            const picked = suggestedName;
+            const picked = window.prompt('Masukkan nama file backup (akan diunduh sebagai .json):', suggestedName);
             if (picked && picked.trim()) {
               const cleanName = picked.trim().replace(/[<>:"/\\|?*]/g, '_');
               const finalName = cleanName.toLowerCase().endsWith('.json') ? cleanName : `${cleanName}.json`;
@@ -32145,30 +32121,17 @@ Terima kasih — ${shopName}`);
         btnCloseTop.addEventListener('click', close);
         btnCloseBot.addEventListener('click', close);
 
-        btnBrowse.addEventListener('click', async () => {
-          const defaultFolder = (pgtState.autoBackup && pgtState.autoBackup.folder ? pgtState.autoBackup.folder.replace(/\\+$/, '') : 'D:\\Backup_EraPOS') + '\\';
+        btnBrowse.addEventListener('click', () => {
+          const defaultFolder = (pgtState.autoBackup && pgtState.autoBackup.folder ? pgtState.autoBackup.folder.replace(/\\+$/, '') : 'D:\\FILE DATA COUNTER\\BACKUP') + '\\';
           const defaultName = `BACKUP_SEBELUM_KOSONGKAN_${pgtFormatBackupDateName()}`;
-          if (window.eraposBackend && typeof window.eraposBackend.exportBackupDialog === 'function') {
+          const picked = window.prompt('Tentukan nama file backup sebelum mengosongkan data (.json):', defaultName);
+          if (picked && picked.trim()) {
+            const clean = picked.trim().replace(/[<>:"/\\|?*]/g, '_');
+            const finalName = clean.toLowerCase().endsWith('.json') ? clean : `${clean}.json`;
+            inpPath.value = defaultFolder + finalName;
             statusEl.classList.remove('is-error');
-            statusEl.textContent = 'Membuka dialog simpan backup Windows...';
-            try {
-              const targetDb = (typeof currentDb === 'string' && currentDb.trim() && currentDb.trim().toUpperCase() !== 'ERAPOS') ? currentDb.trim().toLowerCase() : 'live';
-              const res = await window.eraposBackend.exportBackupDialog(targetDb);
-              if (res && res.ok && res.filePath) {
-                inpPath.value = res.filePath;
-                statusEl.textContent = 'File backup tersimpan. Klik tombol Proses untuk memulai.';
-              } else {
-                statusEl.textContent = 'Pemilihan file backup dibatalkan.';
-              }
-            } catch (err) {
-              statusEl.classList.add('is-error');
-              statusEl.textContent = 'Gagal membuka dialog backup: ' + (err.message || err);
-            }
-            return;
+            statusEl.textContent = 'File backup siap. Klik tombol Proses untuk memulai.';
           }
-          inpPath.value = defaultFolder + defaultName;
-          statusEl.classList.remove('is-error');
-          statusEl.textContent = 'File backup siap. Klik tombol Proses untuk memulai.';
         });
 
         btnProses.addEventListener('click', () => {
@@ -32243,13 +32206,12 @@ Terima kasih — ${shopName}`);
       window.pgtOpenDbModal = function() {
         if (!Array.isArray(pgtState.dbList) || !pgtState.dbList.length) {
           pgtState.dbList = [
-            { nama: 'erapos_live', ukuran: 'PostgreSQL Lokal', status: 'Aktif' },
-            { nama: 'erapos_arsip', ukuran: 'PostgreSQL Lokal', status: 'Siap' }
+            { nama: 'erapos_live', ukuran: 'PostgreSQL Lokal', status: 'Aktif' }
           ];
         }
         let serverHost = localStorage.getItem('erapos_db_server') || 'localhost';
         let selIdx = 0;
-        const activeDb = (pgtState.dbList[0] && pgtState.dbList[0].nama) || 'ERAPOS';
+        const activeDb = (pgtState.dbList[0] && pgtState.dbList[0].nama) || 'erapos_live';
 
         const draw = () => {
           const listHtml = pgtState.dbList.map((d, i) => `
@@ -32908,7 +32870,7 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
           jurnals.forEach(j => {
             const sumD = (j.lines||[]).reduce((s, l) => s + (Number(l.debet||l.debit)||0), 0);
             const sumK = (j.lines||[]).reduce((s, l) => s + (Number(l.kredit)||0), 0);
-            if (id === 'jr_unbal' && Math.abs(sumD - sumK) <= 1) return;
+            if (id === 'jr_unbal' && Math.abs(sumD - sumK) <= 0.01) return;
             (j.lines||[]).forEach(l => rows.push({ tanggal:j.tanggalIso||j.tanggalTampil||'-', noTrx:j.noTrx||'-', kategori:j.kategori||'-', kodeAcc:l.kodeAcc||'-', namaAcc:l.namaAcc||'-', debet:Number(l.debet||l.debit)||0, kredit:Number(l.kredit)||0 }));
           });
           return {
@@ -32981,10 +32943,10 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
             cols: [{k:'kode',l:'Kode',a:'l',f:'code'},{k:'nama',l:'Nama Item',a:'l'},{k:'jenis',l:'Jenis',a:'l'},{k:'stok',l:'Stok',a:'r',f:'num',sum:true},{k:'fifo',l:'Sisa FIFO',a:'r',f:'num',sum:true},{k:'hpp',l:'HPP',a:'r',f:'cur'},{k:'nilai',l:'Nilai Item',a:'r',f:'cur',sum:true}],
             rows: list.map(x => {
               const layers = (window.fifoLayers && Array.isArray(window.fifoLayers[x.kode])) ? window.fifoLayers[x.kode] : null;
-              const fifoQty = typeof window.fifoTotalSisa === 'function' ? (Number(window.fifoTotalSisa(x.kode)) || 0) : (Number(x.stok) || 0);
-              const fifoVal = Math.round((layers && layers.length)
+              const fifoQty = typeof fifoTotalSisa === 'function' ? (Number(fifoTotalSisa(x.kode)) || 0) : (Number(x.stok) || 0);
+              const fifoVal = (layers && layers.length)
                 ? layers.reduce((s, l) => s + Math.max(0, Number(l.qtySisa) || 0) * (Number(l.harga) || 0), 0)
-                : (Number(x.stok) || 0) * (Number(x.hpp) || 0));
+                : (Number(x.stok) || 0) * (Number(x.hpp) || 0);
               return { kode: x.kode, nama: x.nama, jenis: x.jenis || '-', stok: Number(x.stok) || 0, fifo: fifoQty, hpp: Number(x.hpp) || 0, nilai: fifoVal };
             })
           };
@@ -34669,8 +34631,9 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
       // Restore any previously saved databases/host
       try {
         const savedDbs = !window.eraposBackend ? JSON.parse(localStorage.getItem('erapos_db_list') || 'null') : null;
-        if (Array.isArray(savedDbs) && savedDbs.length) {
-          state.databasesByHost.h1 = savedDbs.map((n, i) => ({ id: 'sdb_' + i, name: n, template: 'Standar' }));
+        const legacyDummy = new Set(['ERAPOS', 'DONETCELL', 'DONETGROSIR', 'DONETRETAIL', 'GROSIRDONET', 'DONETRELOAD']);
+        if (Array.isArray(savedDbs) && savedDbs.length && savedDbs.some(n => !legacyDummy.has(String(n).toUpperCase()))) {
+          state.databasesByHost.h1 = savedDbs.filter(n => !legacyDummy.has(String(n).toUpperCase())).map((n, i) => ({ id: 'sdb_' + i, name: n, template: 'PostgreSQL' }));
         }
         const savedHost = localStorage.getItem('erapos_db_server');
         if (savedHost && !state.hosts.some(h => h.ip === savedHost)) {
@@ -34856,7 +34819,7 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
         if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
 
-      async function connectSelectedDb() {
+      function connectSelectedDb() {
         const host = getCurrentHost();
         const dbs = getCurrentDbs();
         if (!isHostConnected(host) || !dbs.length) {
@@ -34865,18 +34828,6 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
           return;
         }
         const db = dbs[state.selectedDbIdx];
-        if (window.eraposBackend) {
-          statusMsg.className = 'dx-status-msg';
-          statusMsg.textContent = 'Menghubungkan ke PostgreSQL "' + db.name + '"...';
-          try {
-            const res = await window.eraposBackend.connectDatabase(db.name);
-            db.name = res.database || db.name;
-          } catch (err) {
-            statusMsg.className = 'dx-status-msg is-error';
-            statusMsg.textContent = 'Gagal konek PostgreSQL: ' + (err.message || err);
-            return;
-          }
-        }
         state.view = 'login';
         render();
         $('loginDbReadonly').value = db.name + ' (' + host.name + ' / ' + host.ip + ')';
@@ -34913,37 +34864,22 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
         return Array.from(ov.querySelectorAll('.modal-backdrop.open'))[0] || null;
       }
 
-      async function createDatabaseSubmit() {
-        const raw = $('newDbName').value.trim().toLowerCase().replace(/\s+/g, '_');
+      function createDatabaseSubmit() {
+        const raw = $('newDbName').value.trim().toUpperCase().replace(/\s+/g, '_');
         const err = $('createDbErr');
         if (!raw) { err.textContent = 'Nama database wajib diisi.'; $('newDbName').focus(); return; }
-        if (!/^[a-z0-9_]+$/.test(raw)) { err.textContent = 'Gunakan huruf, angka, atau garis bawah saja.'; $('newDbName').focus(); return; }
+        if (!/^[A-Z0-9_]+$/.test(raw)) { err.textContent = 'Gunakan huruf, angka, atau garis bawah saja.'; $('newDbName').focus(); return; }
         const host = getCurrentHost();
         if (!state.databasesByHost[host.id]) state.databasesByHost[host.id] = [];
         const list = state.databasesByHost[host.id];
-        let finalName = raw;
-        if (window.eraposBackend) {
-          err.textContent = 'Membuat database & skema FIFO di PostgreSQL...';
-          try {
-            const res = await window.eraposBackend.createDatabase(raw);
-            finalName = res.dbName || raw;
-          } catch (e) {
-            err.textContent = 'Gagal membuat database: ' + (e.message || e);
-            return;
-          }
-        }
-        if (list.some((d) => d.name.toLowerCase() === finalName.toLowerCase())) {
-          err.textContent = 'Database "' + finalName + '" sudah ada.';
-          $('newDbName').focus();
-          return;
-        }
-        list.push({ id: 'db_' + Date.now(), name: finalName, template: window.eraposBackend ? 'PostgreSQL' : $('newDbTemplate').value });
+        if (list.some((d) => d.name === raw)) { err.textContent = 'Database "' + raw + '" sudah ada.'; $('newDbName').focus(); return; }
+        list.push({ id: 'db_' + Date.now(), name: raw, template: $('newDbTemplate').value });
         try { localStorage.setItem('erapos_db_list', JSON.stringify(list.map(x => x.name))); } catch (_) {}
         state.selectedDbIdx = list.length - 1;
         closeModal('modalCreateDb');
         render();
         statusMsg.className = 'dx-status-msg';
-        statusMsg.textContent = 'Database "' + finalName + '" berhasil dibuat. Tekan Enter untuk menghubungkan.';
+        statusMsg.textContent = 'Database "' + raw + '" berhasil dibuat. Tekan Enter untuk menghubungkan.';
         dbListBox.focus();
       }
 
@@ -35043,26 +34979,7 @@ CREATE POLICY "erapos_anon_rw" ON public.erapos_state
         }
         if (activeModal) return;
         if (state.view === 'closed' && e.key === 'Enter') {
-          e.preventDefault(); state.view = 'conn'; render(); 
-      if (window.eraposBackend && typeof window.eraposBackend.listDatabases === 'function') {
-        window.eraposBackend.listDatabases().then((pgList) => {
-          if (Array.isArray(pgList) && pgList.length) {
-            state.databasesByHost.h1 = pgList.map((d, i) => ({
-              id: 'pg_' + i,
-              name: d.name,
-              template: d.exists ? 'PostgreSQL' : 'Belum dibuat'
-            }));
-            state.selectedDbIdx = 0;
-            render();
-            statusMsg.className = 'dx-status-msg';
-            statusMsg.textContent = 'Terhubung ke PostgreSQL lokal (' + pgList.length + ' database terdeteksi).';
-          }
-        }).catch((err) => {
-          statusMsg.className = 'dx-status-msg is-error';
-          statusMsg.textContent = 'Gagal membaca daftar PostgreSQL: ' + (err.message || err);
-        });
-      }
-dbListBox.focus(); return;
+          e.preventDefault(); state.view = 'conn'; render(); dbListBox.focus(); return;
         }
         if (state.view !== 'conn') return;
         if (e.key === 'F1' || (e.altKey && e.key.toLowerCase() === 'p')) { e.preventDefault(); openModal('modalHelp'); }
